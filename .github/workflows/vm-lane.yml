@@ -1,0 +1,54 @@
+name: VM lane (ephemeral job VM)
+
+# This job runs in a throwaway VM, not on a persistent runner:
+# tools/ci-jobvm.sh (kali-live-headless, docs/ci-jobvm.md) starts one QEMU
+# VM per job on the VM host, registered just-in-time with a one-time
+# configuration. The VM runs this one job, powers off, and its disk layer
+# is deleted. The VM can reach nothing but an allowlisted egress proxy;
+# the runner user in it has no sudo.
+#
+# Nothing here runs on our hardware by itself (owner decision, 2026-12-04):
+# a job only starts when someone has started the VM factory by hand, and
+# until then it simply waits.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware-build-vm:
+    name: firmware build (ephemeral VM)
+    # Same-repository pull requests only. This condition is convenience, not
+    # the security boundary: a fork's author edits this file. The boundary is
+    # the per-job VM and its egress allowlist.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, Linux, X64, ci-jobvm]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Where this runs
+        run: |
+          echo "host=$(hostname) user=$(id -un) groups=$(id -nG) uptime=$(cut -d' ' -f1 /proc/uptime)s"
+          echo "os=$(cat /etc/debian_version) rustc=$(rustc --version) targets=$(rustup target list --installed | tr '\n' ' ')"
+
+      - name: Egress is deny-by-default
+        run: |
+          curl -s -o /dev/null -m 15 -w 'allowlisted host (api.github.com): %{http_code}\n' https://api.github.com/zen
+          code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' https://example.com/ || true)
+          echo "any other site through the proxy: ${code:-denied}"
+          if curl -s -o /dev/null -m 5 --noproxy '*' https://github.com/; then
+            echo "::error::a direct connection without the proxy succeeded"; exit 1
+          fi
+          echo "direct connection without the proxy: fails (as it must)"
+
+      # The same steps as rust-ci.yml's firmware-build job.
+      - name: no_std library builds for Cortex-M
+        run: cargo build -p cashu-core-lite -p walletport --target thumbv7em-none-eabihf
+      - name: Build firmware (release)
+        run: cd firmware && cargo build --release
+      - name: Clippy on firmware (thumb target)
+        run: cd firmware && cargo clippy --target thumbv7em-none-eabihf -- -D warnings
