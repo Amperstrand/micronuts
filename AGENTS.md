@@ -4,6 +4,17 @@ Cashu on microcontrollers: `cashu-core-lite` (no_std core) + hardware wallet
 firmware + a backend-driven demo/prototype mint. Rust workspace; own git repo
 (vendored inside cashu-cf at `src/micronuts/` — keep it a separate repo).
 
+## CI does not run automatically (owner decision, 2026-12-04)
+
+There are **no self-hosted runners** (`bench`, `legion-vm` were removed) and `hil.yml`
+is disabled. `fuzz-nightly` keeps running on GitHub's runners and skips its
+self-hosted lane by itself. Tests that need the bench are run **by hand**, from a
+bench session.
+Do not restart, re-register, repair or re-enable a runner or that workflow — not to
+fix a red run, not to get a nightly green. Any CI that ever runs on our hardware again
+must be **manually approved AND manually triggered**. GitHub-hosted workflows are
+unchanged.
+
 ## Layout
 
 | Crate | Role |
