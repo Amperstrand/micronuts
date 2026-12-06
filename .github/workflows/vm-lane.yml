@@ -1,19 +1,35 @@
 name: VM lane (ephemeral job VM)
-
-# This job runs in a throwaway VM, not on a persistent runner:
-# tools/ci-jobvm.sh (kali-live-headless, docs/ci-jobvm.md) starts one QEMU
-# VM per job on the VM host, registered just-in-time with a one-time
-# configuration. The VM runs this one job, powers off, and its disk layer
-# is deleted. The VM can reach nothing but an allowlisted egress proxy;
-# the runner user in it has no sudo.
+# Manual end to end. Owner decision of 2026-12-04: CI on our hardware runs
+# only when a person triggers it by hand. So this workflow has exactly one
+# trigger, workflow_dispatch, and its one input is the session label of a VM
+# factory that is already running. The factory gives that label to the VMs
+# it started for that one session and to nothing else, and every job here
+# demands it: only the person who started the factory can cause a job to
+# run. A pull request, a schedule or any other workflow queues nothing here,
+# and every job also refuses to start for any event but a dispatch.
 #
-# Nothing here runs on our hardware by itself (owner decision, 2026-12-04):
-# a job only starts when someone has started the VM factory by hand, and
-# until then it simply waits.
+# To run it:
+#   1. Start the factory by hand (kali-live-headless, docs/ci-jobvm.md):
+#        tools/ci-jobvm.sh run --repo Amperstrand/micronuts
+#      It prints the session label.
+#   2. Dispatch with that label:
+#        gh workflow run vm-lane.yml --ref <branch> -f lane=<label>
+#
+# Each job then runs in a throwaway VM, not on a persistent runner:
+# tools/ci-jobvm.sh starts one QEMU VM per job on the VM host, registered
+# just-in-time with a one-time configuration. The VM runs this one job,
+# powers off, and its disk layer is deleted. The VM can reach nothing but an
+# allowlisted egress proxy; the runner user in it has no sudo.
+
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      lane:
+        description: >-
+          Session label printed by the VM factory you started for this
+          repository. Every job runs only on the VMs of that session.
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -21,14 +37,14 @@ permissions:
 jobs:
   firmware-build-vm:
     name: firmware build (ephemeral VM)
-    # Same-repository pull requests only. This condition is convenience, not
-    # the security boundary: a fork's author edits this file. The boundary is
-    # the per-job VM and its egress allowlist.
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux, X64, ci-jobvm]
+    # Dispatch only. The trigger allows nothing else, and this condition is
+    # the second lock on the same door: a run that reaches this file by any
+    # other event starts no job.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, Linux, X64, ci-jobvm, "${{ inputs.lane }}"]
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Where this runs
         run: |
