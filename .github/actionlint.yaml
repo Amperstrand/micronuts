@@ -1,0 +1,5 @@
+# actionlint: the custom self-hosted label our runners carry.
+# ci-jobvm = a throwaway VM per job (kali-live-headless tools/ci-jobvm.sh).
+self-hosted-runner:
+  labels:
+    - ci-jobvm
