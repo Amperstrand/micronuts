@@ -1,0 +1,72 @@
+name: VM lane (ephemeral job VM)
+# Manual end to end. Owner decision of 2026-12-04: CI on our hardware runs
+# only when a person triggers it by hand. So this workflow has exactly one
+# trigger, workflow_dispatch, and its one input is the session label of a VM
+# factory that is already running. The factory gives that label to the VMs
+# it started for that one session and to nothing else, and every job here
+# demands it: only the person who started the factory can cause a job to
+# run. A pull request, a schedule or any other workflow queues nothing here,
+# and every job also refuses to start for any event but a dispatch.
+#
+# To run it:
+#   1. Start the factory by hand (kali-live-headless, docs/ci-jobvm.md):
+#        tools/ci-jobvm.sh run --repo Amperstrand/micronuts
+#      It prints the session label.
+#   2. Dispatch with that label:
+#        gh workflow run vm-lane.yml --ref <branch> -f lane=<label>
+#
+# Each job then runs in a throwaway VM, not on a persistent runner:
+# tools/ci-jobvm.sh starts one QEMU VM per job on the VM host, registered
+# just-in-time with a one-time configuration. The VM runs this one job,
+# powers off, and its disk layer is deleted. The VM can reach nothing but an
+# allowlisted egress proxy; the runner user in it has no sudo.
+
+on:
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: >-
+          Session label printed by the VM factory you started for this
+          repository. Every job runs only on the VMs of that session.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  firmware-build-vm:
+    name: firmware build (ephemeral VM)
+    # Dispatch only. The trigger allows nothing else, and this condition is
+    # the second lock on the same door: a run that reaches this file by any
+    # other event starts no job.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, Linux, X64, ci-jobvm, "${{ inputs.lane }}"]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: The toolchain is the image's
+        run: ci-jobvm-check-toolchain
+
+      - name: Where this runs
+        run: |
+          echo "host=$(hostname) user=$(id -un) groups=$(id -nG) uptime=$(cut -d' ' -f1 /proc/uptime)s"
+          echo "os=$(cat /etc/debian_version) rustc=$(rustc --version) targets=$(rustup target list --installed | tr '\n' ' ')"
+
+      - name: Egress is deny-by-default
+        run: |
+          curl -s -o /dev/null -m 15 -w 'allowlisted host (api.github.com): %{http_code}\n' https://api.github.com/zen
+          code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' https://example.com/ || true)
+          echo "any other site through the proxy: ${code:-denied}"
+          if curl -s -o /dev/null -m 5 --noproxy '*' https://github.com/; then
+            echo "::error::a direct connection without the proxy succeeded"; exit 1
+          fi
+          echo "direct connection without the proxy: fails (as it must)"
+
+      # The same steps as rust-ci.yml's firmware-build job.
+      - name: no_std library builds for Cortex-M
+        run: cargo build -p cashu-core-lite -p walletport --target thumbv7em-none-eabihf
+      - name: Build firmware (release)
+        run: cd firmware && cargo build --release
+      - name: Clippy on firmware (thumb target)
+        run: cd firmware && cargo clippy --target thumbv7em-none-eabihf -- -D warnings
