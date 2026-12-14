@@ -3058,7 +3058,7 @@ dependencies = [
 [[package]]
 name = "gm65-scanner"
 version = "0.2.0"
-source = "git+https://github.com/Amperstrand/gm65-scanner?rev=57e8fe40b5172d586c5807c82e46d00e1eefd93b#57e8fe40b5172d586c5807c82e46d00e1eefd93b"
+source = "git+https://github.com/Amperstrand/gm65-scanner?rev=2af431f1a44f1fa53d13332abda0b83a66cdfd2a#2af431f1a44f1fa53d13332abda0b83a66cdfd2a"
 dependencies = [
  "bitflags 2.13.2",
  "defmt 1.1.1",
