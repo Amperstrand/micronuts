@@ -291,7 +291,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "168297bf80aaf114b3c9ad589bf38b01b3009b9af7f97cd18086c5bbf96f5693"
 dependencies = [
  "embassy-executor-timer-queue",
- "heapless 0.9.3",
+ "heapless",
 ]
 
 [[package]]
@@ -408,7 +408,7 @@ dependencies = [
 [[package]]
 name = "gm65-scanner"
 version = "0.2.0"
-source = "git+https://github.com/Amperstrand/gm65-scanner?rev=57e8fe40b5172d586c5807c82e46d00e1eefd93b#57e8fe40b5172d586c5807c82e46d00e1eefd93b"
+source = "git+https://github.com/Amperstrand/gm65-scanner?rev=2af431f1a44f1fa53d13332abda0b83a66cdfd2a#2af431f1a44f1fa53d13332abda0b83a66cdfd2a"
 dependencies = [
  "bitflags",
  "embedded-hal 0.2.7",
@@ -434,16 +434,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47d60b12902ba28e2730cd37e95b8c9223af2808df9e902d4df49588d1470606"
 dependencies = [
  "byteorder",
-]
-
-[[package]]
-name = "heapless"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0bfb9eb618601c89945a70e254898da93b13be0388091d42117462b265bb3fad"
-dependencies = [
- "hash32",
- "stable_deref_trait",
 ]
 
 [[package]]
@@ -555,7 +545,7 @@ dependencies = [
  "embedded-graphics",
  "embedded-hal 1.0.0",
  "gm65-scanner",
- "heapless 0.8.0",
+ "heapless",
  "hex",
  "qrcodegen-no-heap",
  "rand_core 0.6.4",

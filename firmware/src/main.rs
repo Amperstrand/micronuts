@@ -402,30 +402,35 @@ async fn main(spawner: Spawner) {
         firmware::uart_log::init(dbg_uart);
     }
 
-    // Boot ladder (crate-owned, gm65-scanner #104/#105): init at 115200,
-    // fall to the factory-default 9600 through the host baud hook, land
-    // back at 115200. Classifies the wedge: answered-at-9600 = class 2
-    // (healed), nothing-at-either = class 3 (physical power cycle, B29).
+    // Boot ladder (crate-owned, gm65-scanner #104/#105/#107/#108): init at
+    // 115200, walk 9600 then 57600 through the host baud hook, and land back
+    // at 115200. Classifies the wedge: recovered at 9600/57600 = class 2
+    // (healed), nothing at any baud = class 3 (physical power cycle, B29);
+    // on failure the crate hands the live scanner back with the error (#108); this
+    // firmware lets it go of, as it did before the bump: nothing answered, so there
+    // is nothing to read with.
     let mut scanner_connected = false;
-    let mut scanner: Option<Gm65ScannerAsync<_>> = None;
     let baud_uart = firmware::hardware_impl::BaudUart(async_uart);
-    match gm65_scanner::driver::baud::init_scanner_multi_baud(baud_uart).await {
-        Ok((mut s, model)) => {
-            crate::log_info!("QR scanner ready via multi-baud ladder: {}", model);
-            let started = s
-                .start_scanning(gm65_scanner::ScanPolicy::SilentContinuous)
-                .await;
-            crate::log_info!("start_scanning(SilentContinuous): {:?}", started);
-            scanner_connected = started.is_ok();
-            scanner = Some(s);
-        }
-        Err(e) => {
-            crate::log_warn!(
-                "scanner ladder failed at BOTH bauds ({}) — B29 class 3? physical cycle needed",
-                e
-            );
-        }
-    }
+    let scanner: Option<Gm65ScannerAsync<_>> =
+        match gm65_scanner::driver::baud::init_scanner_multi_baud(baud_uart).await {
+            Ok((mut s, model)) => {
+                crate::log_info!("QR scanner ready via multi-baud ladder: {}", model);
+                let started = s
+                    .start_scanning(gm65_scanner::ScanPolicy::SilentContinuous)
+                    .await;
+                crate::log_info!("start_scanning(SilentContinuous): {:?}", started);
+                scanner_connected = started.is_ok();
+                Some(s)
+            }
+            Err(e) => {
+                let (error, _scanner) = e.into_parts();
+                crate::log_warn!(
+                    "scanner ladder failed at all bauds ({:?}) — B29 class 3? physical cycle needed",
+                    error
+                );
+                None
+            }
+        };
 
     crate::log_info!("Scanner state after init: connected={}", scanner_connected);
 
