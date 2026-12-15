@@ -3064,15 +3064,13 @@ dependencies = [
 [[package]]
 name = "gm65-scanner"
 version = "0.2.0"
-source = "git+https://github.com/Amperstrand/gm65-scanner?rev=a2eac014fee08258d9518123a1e3404412b8be9e#a2eac014fee08258d9518123a1e3404412b8be9e"
+source = "git+https://github.com/Amperstrand/gm65-scanner?rev=1445cceb0eda09b6bc8ef51a324d2c8c2e73546f#1445cceb0eda09b6bc8ef51a324d2c8c2e73546f"
 dependencies = [
  "bech32 0.12.0",
- "bitflags 2.13.2",
  "defmt 1.1.1",
  "embassy-time",
  "embedded-hal 0.2.7",
  "embedded-io-async 0.7.0",
- "maybe-async",
  "minicbor 2.3.0",
  "nb 1.1.0",
  "ur",
@@ -4428,17 +4426,6 @@ name = "matchit"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
-
-[[package]]
-name = "maybe-async"
-version = "0.2.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "746873a384ad60adc5db74471dfaba74bd278afbdcfd81db93fafcdfc8b5ca0c"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
 
 [[package]]
 name = "maybe-rayon"

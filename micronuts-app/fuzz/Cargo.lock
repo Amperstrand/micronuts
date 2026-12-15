@@ -64,12 +64,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bitflags"
-version = "2.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da"
-
-[[package]]
 name = "block-buffer"
 version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -460,12 +454,10 @@ dependencies = [
 [[package]]
 name = "gm65-scanner"
 version = "0.2.0"
-source = "git+https://github.com/Amperstrand/gm65-scanner?rev=a2eac014fee08258d9518123a1e3404412b8be9e#a2eac014fee08258d9518123a1e3404412b8be9e"
+source = "git+https://github.com/Amperstrand/gm65-scanner?rev=1445cceb0eda09b6bc8ef51a324d2c8c2e73546f#1445cceb0eda09b6bc8ef51a324d2c8c2e73546f"
 dependencies = [
  "bech32",
- "bitflags",
  "embedded-hal 0.2.7",
- "maybe-async",
  "minicbor 2.3.1",
  "nb 1.1.0",
  "ur",
@@ -572,17 +564,6 @@ name = "litrs"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "11d3d7f243d5c5a8b9bb5d6dd2b1602c0cb0b9db1621bafc7ed66e35ff9fe092"
-
-[[package]]
-name = "maybe-async"
-version = "0.2.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "746873a384ad60adc5db74471dfaba74bd278afbdcfd81db93fafcdfc8b5ca0c"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn",
-]
 
 [[package]]
 name = "micromath"
