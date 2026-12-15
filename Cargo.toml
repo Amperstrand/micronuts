@@ -40,7 +40,7 @@ embedded-io-async = "0.7"
 # defmt must stay opt-in — it is a link-contract feature (needs a logger
 # on the target), so forcing it breaks host consumers (the 2026-09-12
 # wallet link failure).
-gm65-scanner = { git = "https://github.com/Amperstrand/gm65-scanner", rev = "f57ef60133a579bf10825f63d8de8cd440d88314", default-features = false }
+gm65-scanner = { git = "https://github.com/Amperstrand/gm65-scanner", rev = "a2eac014fee08258d9518123a1e3404412b8be9e", default-features = false }
 stm32-metapac = { version = "21", default-features = false, features = ["stm32f469ni"] }
 embedded-hal-02 = { package = "embedded-hal", version = "0.2", features = ["unproven"] }
 nb = "1.1"

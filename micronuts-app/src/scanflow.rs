@@ -313,8 +313,9 @@ mod tests {
     }
 
     /// A PSBT as the message of a fountain: a CBOR byte string with no tag,
-    /// the form a Specter-DIY sends (its PSBT of 266 bytes is a message of
-    /// 269).
+    /// as the standard asks of a CBOR structure that is the whole of a UR
+    /// (BCR-2020-005) and as a Specter-DIY sends it (its PSBT of 266 bytes is
+    /// a message of 269).
     fn crypto_psbt(psbt: &[u8]) -> Vec<u8> {
         assert!(psbt.len() < 65536);
         let mut message = vec![0x59];
@@ -374,10 +375,10 @@ mod tests {
     /// Feeds the frames to the assembler of a new scanning session; the number
     /// of the frame the PSBT came out whole at, checking that it is the PSBT,
     /// or `None` if none of them made it whole.
-    fn reads_to_whole(frames: &[&str], psbt: &[u8]) -> Option<usize> {
+    fn reads_to_whole<F: AsRef<[u8]>>(frames: &[F], psbt: &[u8]) -> Option<usize> {
         let mut asm = ScanAssembler::new();
         for (read, frame) in frames.iter().enumerate() {
-            match asm.process(frame.as_bytes()) {
+            match asm.process(frame.as_ref()) {
                 ScanOutcome::KeepScanning { .. } => {}
                 ScanOutcome::ShowPayload(QrPayload::PlainText(data)) => {
                     assert_eq!(data, psbt);
@@ -467,7 +468,7 @@ mod tests {
             assert_eq!(asm.progress(), (0, 0));
         }
 
-        // the most they take: a fountain of 40 fragments, a sequence of 40 parts
+        // the most they take: a fountain of 40 fragments, a sequence of 256 parts
         let mut encoder =
             ur::Encoder::new(&psbt_of(8 * 1024), 205, "crypto-psbt").expect("a fountain");
         assert_eq!(encoder.fragment_count(), 40);
@@ -481,16 +482,89 @@ mod tests {
         }
         let mut asm = ScanAssembler::new();
         assert!(matches!(
-            asm.process(&fragment(1, 40, "h", "aa")),
+            asm.process(&fragment(1, 256, "h", "aa")),
             ScanOutcome::KeepScanning {
                 received: 1,
-                total: 40
+                total: 256
             }
         ));
+    }
+
+    /// The bytes of a token as a test vector: letters that differ from one
+    /// byte to the next, so that a part in the wrong place shows.
+    fn token_of(len: usize) -> Vec<u8> {
+        (0..len)
+            .map(|i| b'a' + ((i * 7 + i / 61) % 26) as u8)
+            .collect()
+    }
+
+    /// A payload in the parts form of the rig (`tools/hil/urtoken.py`): in
+    /// chunks of `chunk` characters, a frame each.
+    fn parts_of(payload: &[u8], chunk: usize) -> Vec<Vec<u8>> {
+        let total = payload.len().div_ceil(chunk).max(1);
+        (0..total)
+            .map(|i| {
+                let part =
+                    &payload[(i * chunk).min(payload.len())..((i + 1) * chunk).min(payload.len())];
+                fragment(
+                    i as u32 + 1,
+                    total as u32,
+                    "h",
+                    core::str::from_utf8(part).expect("letters"),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn firmware_ur_limits_read_a_token_of_at_most_8_kib_in_at_most_256_parts() {
+        let limits = crate::qr::FIRMWARE_UR_LIMITS;
+
+        // a token of 3,600 bytes in 200 parts of 18 characters
+        let token = token_of(3_600);
+        let frames = parts_of(&token, 18);
+        assert_eq!(frames.len(), 200);
+        assert_eq!(reads_to_whole(&frames, &token), Some(200));
+
+        // the largest token: 8197 bytes, in the 121 parts of 68 characters the
+        // rig makes of it; then backwards with every part read twice, the last
+        // part at the 241st frame read
+        let token = token_of(limits.max_message_bytes);
+        let frames = parts_of(&token, 68);
+        assert_eq!(frames.len(), 121);
+        assert_eq!(reads_to_whole(&frames, &token), Some(121));
+        let twice: Vec<Vec<u8>> = frames
+            .iter()
+            .rev()
+            .flat_map(|frame| [frame.clone(), frame.clone()])
+            .collect();
+        assert_eq!(reads_to_whole(&twice, &token), Some(241));
+
+        // one byte more: its last part would take the sequence past 8197
+        // bytes, is refused, and the sequence stays at 120 of its 121 parts
+        let token = token_of(limits.max_message_bytes + 1);
+        let frames = parts_of(&token, 68);
+        assert_eq!(reads_to_whole(&frames, &token), None);
         let mut asm = ScanAssembler::new();
-        assert!(matches!(
-            asm.process(&fragment(1, 41, "h", "aa")),
-            ScanOutcome::InvalidFragment
-        ));
+        for frame in &frames {
+            match asm.process(frame) {
+                ScanOutcome::KeepScanning { received, total } => {
+                    assert_eq!(total, 121);
+                    assert!(received <= 120);
+                }
+                other => panic!("a token of 8198 bytes: {other:?}"),
+            }
+        }
+        assert_eq!(asm.progress(), (120, 121));
+
+        // 257 parts are no sequence: the crate's own count refuses them in
+        // parse_ur_fragment, and the frame shows as text
+        let mut asm = ScanAssembler::new();
+        match asm.process(&fragment(1, 257, "h", "aa")) {
+            ScanOutcome::ShowPayload(QrPayload::PlainText(data)) => {
+                assert_eq!(data, fragment(1, 257, "h", "aa"));
+            }
+            other => panic!("a sequence of 257 parts: {other:?}"),
+        }
     }
 }

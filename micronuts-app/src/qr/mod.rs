@@ -179,24 +179,26 @@ use gm65_scanner::UrDecoder as Gm65UrDecoder;
 ///
 /// A QR code is not trusted. The fountain of a multi-part UR keeps something
 /// of every frame it reads until the decoder is reset, and the defaults of the
-/// crate let a stream that never completes hold about 5.1 MiB of a 128 KiB
-/// heap. The most these four numbers let it hold, by the formula in the doc
-/// of `UrLimits` (gm65-scanner `f57ef60`, a 32-bit target; the frames read,
-/// the fragments solved, and at the moment the fountain is whole the message
-/// and the payload copied out of it):
+/// crate let a stream that never completes hold about 5 MiB of a 128 KiB
+/// heap. The most these five numbers let a hostile stream hold, by the
+/// formulas in the doc of `UrLimits` (gm65-scanner `a2eac01`, a 32-bit
+/// target). One decoder holds one sequence at a time, so the most is the most
+/// of one form:
 ///
 /// ```text
-///   max_frames     x (8 x max_fragments + max_frame_bytes / 2 + 96)
-/// + max_fragments  x (max_frame_bytes / 2 + 48)
-/// + 2 x max_message_bytes
-/// = 46 x (8 x 40 + 640 / 2 + 96)     = 46 x 736  = 33856
-/// + 40 x (640 / 2 + 48)              = 40 x 368  = 14720
-/// + 2 x 8197                                    = 16394
-///                                                = 64970 bytes (63.4 KiB)
+///   fountain:  max_frames     x (8 x max_fragments + max_frame_bytes / 2 + 96)
+///            + max_fragments  x (max_frame_bytes / 2 + 48)
+///            + 2 x max_message_bytes
+///            = 46 x (8 x 40 + 640 / 2 + 96)  + 40 x (640 / 2 + 48)  + 2 x 8197
+///            = 46 x 736 + 40 x 368 + 16394   = 64970 bytes (63.4 KiB)
+///   parts:     max_message_bytes + max_parts x 20
+///            = 8197 + 256 x 20               = 13317 bytes (13.0 KiB)
+///   one part:  3 x min(max_message_bytes, max_frame_bytes / 2)
+///            = 3 x 320                       =   960 bytes
 /// ```
 ///
-/// half the heap at most ([`WORST_CASE_UR_BYTES`] fails the build if a change
-/// to the numbers takes it past that).
+/// each half the heap at most ([`WORST_CASE_UR_BYTES`]: a const assertion
+/// fails the build for each form a change to the numbers takes past that).
 ///
 /// What the numbers take, and refuse:
 ///
@@ -204,8 +206,9 @@ use gm65_scanner::UrDecoder as Gm65UrDecoder;
 ///   are 323 to 446 bytes (gm65-scanner #118), and Bytewords writes two
 ///   characters for a byte, so fragments of 228 bytes come to frames of 512
 ///   to 515 bytes. A longer frame is refused before anything is kept of it.
-/// - A message of at most 8197 bytes: a PSBT of 8 KiB as a CBOR byte string,
-///   and some bytes over. Longer: refused.
+/// - A message of at most 8197 bytes, and as much data in the parts of a
+///   token, joined: a PSBT of 8 KiB as a CBOR byte string, and some bytes
+///   over. Longer: refused.
 /// - A fountain of at most 40 fragments. A PSBT of 8 KiB in frames of about
 ///   500 bytes is 36 fragments (8197 / 228, rounded up); a wallet that cuts
 ///   it smaller makes more, and the 41st is refused.
@@ -215,15 +218,15 @@ use gm65_scanner::UrDecoder as Gm65UrDecoder;
 ///   first two lost it was not whole in the 44 left. A fountain not whole by
 ///   then stays not whole until the scan is restarted.
 /// - A sequence in parts (`ur:<type>/<index>-<total>/<hash>/<data>`, the form
-///   of the Cashu tokens this wallet receives) of at most 40 parts, where the
-///   crate's default is 256: at the 68 characters of a part in
-///   `tools/hil/urtoken.py`, a token of at most 2720 characters. Its message
-///   is not held to `max_message_bytes` (the crate holds a fountain's and a
-///   single part's to it); the parts themselves are a frame each, 25 KiB at
-///   the very most.
+///   of the Cashu tokens this wallet receives) of at most 256 parts, the
+///   crate's default, and of at most 8197 bytes: a token of at most 8 KiB,
+///   in the 121 parts of 68 characters that `tools/hil/urtoken.py` makes of
+///   it. A part that would take the sequence past 8197 bytes is refused and
+///   the sequence left as it was, so a token one byte longer is never whole.
 pub const FIRMWARE_UR_LIMITS: UrLimits = UrLimits {
     max_frame_bytes: 640,
     max_fragments: 40,
+    max_parts: 256,
     max_message_bytes: 8 * 1024 + 5,
     max_frames: 46,
 };
@@ -232,15 +235,33 @@ pub const FIRMWARE_UR_LIMITS: UrLimits = UrLimits {
 /// hostile stream hold.
 const WORST_CASE_UR_BYTES: usize = 64 * 1024;
 
-/// The most a stream of frames that never completes can make a decoder hold
-/// under `limits`: the formula in the doc of `UrLimits`.
-const fn worst_case_ur_bytes(limits: &UrLimits) -> usize {
+/// The most a fountain that never completes can make a decoder hold under
+/// `limits`: the formula in the doc of `UrLimits`.
+const fn worst_case_fountain_bytes(limits: &UrLimits) -> usize {
     limits.max_frames * (8 * limits.max_fragments + limits.max_frame_bytes / 2 + 96)
         + limits.max_fragments * (limits.max_frame_bytes / 2 + 48)
         + 2 * limits.max_message_bytes
 }
 
-const _: () = assert!(worst_case_ur_bytes(&FIRMWARE_UR_LIMITS) <= WORST_CASE_UR_BYTES);
+/// The most a sequence in parts can make a decoder hold under `limits`: the
+/// formula in the doc of `UrLimits`.
+const fn worst_case_parts_bytes(limits: &UrLimits) -> usize {
+    limits.max_message_bytes + limits.max_parts * 20
+}
+
+/// The most a part in one frame can make a decoder hold under `limits`: the
+/// formula in the doc of `UrLimits`.
+const fn worst_case_one_part_bytes(limits: &UrLimits) -> usize {
+    3 * if limits.max_message_bytes < limits.max_frame_bytes / 2 {
+        limits.max_message_bytes
+    } else {
+        limits.max_frame_bytes / 2
+    }
+}
+
+const _: () = assert!(worst_case_fountain_bytes(&FIRMWARE_UR_LIMITS) <= WORST_CASE_UR_BYTES);
+const _: () = assert!(worst_case_parts_bytes(&FIRMWARE_UR_LIMITS) <= WORST_CASE_UR_BYTES);
+const _: () = assert!(worst_case_one_part_bytes(&FIRMWARE_UR_LIMITS) <= WORST_CASE_UR_BYTES);
 
 pub struct UrDecoder(Gm65UrDecoder);
 
@@ -286,7 +307,12 @@ mod tests {
 
     #[test]
     fn firmware_ur_limits_hold_half_the_heap_at_most() {
-        assert_eq!(worst_case_ur_bytes(&FIRMWARE_UR_LIMITS), 64_970);
-        assert_eq!(worst_case_ur_bytes(&UrLimits::DEFAULT), 5_353_482);
+        let (limits, defaults) = (FIRMWARE_UR_LIMITS, UrLimits::DEFAULT);
+        assert_eq!(worst_case_fountain_bytes(&limits), 64_970);
+        assert_eq!(worst_case_parts_bytes(&limits), 13_317);
+        assert_eq!(worst_case_one_part_bytes(&limits), 960);
+        assert_eq!(worst_case_fountain_bytes(&defaults), 5_353_482);
+        assert_eq!(worst_case_parts_bytes(&defaults), 267_269);
+        assert_eq!(worst_case_one_part_bytes(&defaults), 6_144);
     }
 }

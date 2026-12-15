@@ -460,7 +460,7 @@ dependencies = [
 [[package]]
 name = "gm65-scanner"
 version = "0.2.0"
-source = "git+https://github.com/Amperstrand/gm65-scanner?rev=f57ef60133a579bf10825f63d8de8cd440d88314#f57ef60133a579bf10825f63d8de8cd440d88314"
+source = "git+https://github.com/Amperstrand/gm65-scanner?rev=a2eac014fee08258d9518123a1e3404412b8be9e#a2eac014fee08258d9518123a1e3404412b8be9e"
 dependencies = [
  "bech32",
  "bitflags",
