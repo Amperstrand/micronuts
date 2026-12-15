@@ -5,7 +5,7 @@ use alloc::vec::Vec;
 use cashu_core_lite::TokenV4;
 use core::fmt;
 
-use gm65_scanner::{parse_ur_fragment, ParsedUrFragment, PayloadType};
+use gm65_scanner::{parse_ur_fragment, ParsedUrFragment, PayloadType, UrLimits};
 
 #[derive(Debug, Clone)]
 pub enum QrPayload {
@@ -170,11 +170,84 @@ pub fn is_qr_payload(data: &[u8]) -> bool {
 
 use gm65_scanner::UrDecoder as Gm65UrDecoder;
 
+/// The limits every UR decoder of the firmware is built with: this crate's
+/// ([`UrDecoder::new`], for the scanning screen and the scanner commands over
+/// USB) and the one of the `firmware` crate. Sized for the firmware's heap,
+/// 128 KiB of SDRAM shared with everything else (`HEAP_SIZE` in
+/// `firmware/src/main.rs`), on 2026-12-15. The host wallet keeps the defaults
+/// of the crate (`micronuts-wallet/src/gm65.rs`).
+///
+/// A QR code is not trusted. The fountain of a multi-part UR keeps something
+/// of every frame it reads until the decoder is reset, and the defaults of the
+/// crate let a stream that never completes hold about 5.1 MiB of a 128 KiB
+/// heap. The most these four numbers let it hold, by the formula in the doc
+/// of `UrLimits` (gm65-scanner `f57ef60`, a 32-bit target; the frames read,
+/// the fragments solved, and at the moment the fountain is whole the message
+/// and the payload copied out of it):
+///
+/// ```text
+///   max_frames     x (8 x max_fragments + max_frame_bytes / 2 + 96)
+/// + max_fragments  x (max_frame_bytes / 2 + 48)
+/// + 2 x max_message_bytes
+/// = 46 x (8 x 40 + 640 / 2 + 96)     = 46 x 736  = 33856
+/// + 40 x (640 / 2 + 48)              = 40 x 368  = 14720
+/// + 2 x 8197                                    = 16394
+///                                                = 64970 bytes (63.4 KiB)
+/// ```
+///
+/// half the heap at most ([`WORST_CASE_UR_BYTES`] fails the build if a change
+/// to the numbers takes it past that).
+///
+/// What the numbers take, and refuse:
+///
+/// - A frame of at most 640 bytes: the frames a Specter-DIY shows for a PSBT
+///   are 323 to 446 bytes (gm65-scanner #118), and Bytewords writes two
+///   characters for a byte, so fragments of 228 bytes come to frames of 512
+///   to 515 bytes. A longer frame is refused before anything is kept of it.
+/// - A message of at most 8197 bytes: a PSBT of 8 KiB as a CBOR byte string,
+///   and some bytes over. Longer: refused.
+/// - A fountain of at most 40 fragments. A PSBT of 8 KiB in frames of about
+///   500 bytes is 36 fragments (8197 / 228, rounded up); a wallet that cuts
+///   it smaller makes more, and the 41st is refused.
+/// - A fountain made whole within 46 frames read, a frame read again counted
+///   while it is on the screen. A fountain of 36 is whole at its 36th frame
+///   when none is lost, and took 42 with three lost (5, 18 and 31); with its
+///   first two lost it was not whole in the 44 left. A fountain not whole by
+///   then stays not whole until the scan is restarted.
+/// - A sequence in parts (`ur:<type>/<index>-<total>/<hash>/<data>`, the form
+///   of the Cashu tokens this wallet receives) of at most 40 parts, where the
+///   crate's default is 256: at the 68 characters of a part in
+///   `tools/hil/urtoken.py`, a token of at most 2720 characters. Its message
+///   is not held to `max_message_bytes` (the crate holds a fountain's and a
+///   single part's to it); the parts themselves are a frame each, 25 KiB at
+///   the very most.
+pub const FIRMWARE_UR_LIMITS: UrLimits = UrLimits {
+    max_frame_bytes: 640,
+    max_fragments: 40,
+    max_message_bytes: 8 * 1024 + 5,
+    max_frames: 46,
+};
+
+/// Half the firmware's heap: the most [`FIRMWARE_UR_LIMITS`] may let a
+/// hostile stream hold.
+const WORST_CASE_UR_BYTES: usize = 64 * 1024;
+
+/// The most a stream of frames that never completes can make a decoder hold
+/// under `limits`: the formula in the doc of `UrLimits`.
+const fn worst_case_ur_bytes(limits: &UrLimits) -> usize {
+    limits.max_frames * (8 * limits.max_fragments + limits.max_frame_bytes / 2 + 96)
+        + limits.max_fragments * (limits.max_frame_bytes / 2 + 48)
+        + 2 * limits.max_message_bytes
+}
+
+const _: () = assert!(worst_case_ur_bytes(&FIRMWARE_UR_LIMITS) <= WORST_CASE_UR_BYTES);
+
 pub struct UrDecoder(Gm65UrDecoder);
 
 impl UrDecoder {
+    /// A decoder holding a frame to [`FIRMWARE_UR_LIMITS`].
     pub fn new() -> Self {
-        Self(Gm65UrDecoder::new())
+        Self(Gm65UrDecoder::with_limits(FIRMWARE_UR_LIMITS))
     }
 
     pub fn reset(&mut self) {
@@ -206,3 +279,14 @@ impl Default for UrDecoder {
 
 pub use gm65_scanner::ScannerModel;
 pub use gm65_scanner::ScannerState;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn firmware_ur_limits_hold_half_the_heap_at_most() {
+        assert_eq!(worst_case_ur_bytes(&FIRMWARE_UR_LIMITS), 64_970);
+        assert_eq!(worst_case_ur_bytes(&UrLimits::DEFAULT), 5_353_482);
+    }
+}

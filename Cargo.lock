@@ -536,6 +536,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32637268377fc7b10a8c6d51de3e7fba1ce5dd371a96e342b34e6078db558e7f"
 
 [[package]]
+name = "bech32"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "efbd3e1070bbdf4cd88a75264e18e8a26f7cb5c6949eadf0ceb85fb159cf08f8"
+
+[[package]]
 name = "bincode"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -594,7 +600,7 @@ checksum = "bb0ce8bd5baaa0d303a19915a6d93afed161f528654e42da2a7a97d05c59499a"
 dependencies = [
  "base58ck",
  "base64 0.21.7",
- "bech32",
+ "bech32 0.11.1",
  "bitcoin-io",
  "bitcoin-units",
  "bitcoin_hashes 0.14.101",
@@ -3058,15 +3064,18 @@ dependencies = [
 [[package]]
 name = "gm65-scanner"
 version = "0.2.0"
-source = "git+https://github.com/Amperstrand/gm65-scanner?rev=2af431f1a44f1fa53d13332abda0b83a66cdfd2a#2af431f1a44f1fa53d13332abda0b83a66cdfd2a"
+source = "git+https://github.com/Amperstrand/gm65-scanner?rev=f57ef60133a579bf10825f63d8de8cd440d88314#f57ef60133a579bf10825f63d8de8cd440d88314"
 dependencies = [
+ "bech32 0.12.0",
  "bitflags 2.13.2",
  "defmt 1.1.1",
  "embassy-time",
  "embedded-hal 0.2.7",
  "embedded-io-async 0.7.0",
  "maybe-async",
+ "minicbor 2.3.0",
  "nb 1.1.0",
+ "ur",
 ]
 
 [[package]]
@@ -4206,7 +4215,7 @@ version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9a8c4111946d048fecc72245a2ecacf28cde4390bcc946b010f544c6ac2b2d8b"
 dependencies = [
- "bech32",
+ "bech32 0.11.1",
  "bitcoin",
  "dnssec-prover",
  "hashbrown 0.13.2",
@@ -4223,7 +4232,7 @@ version = "0.34.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47d83bd798e04ab9eecc8bbef1fa17d3808859bcdc0406bd16c55d51c8834444"
 dependencies = [
- "bech32",
+ "bech32 0.11.1",
  "bitcoin",
  "lightning-types",
  "serde",
@@ -4539,6 +4548,7 @@ dependencies = [
  "sdl2",
  "sha2 0.10.9",
  "tokio",
+ "ur",
 ]
 
 [[package]]

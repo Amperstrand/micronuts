@@ -117,6 +117,24 @@ mod tests {
         encode_token_wire(&token).unwrap()
     }
 
+    /// The eleven frames a Specter-DIY showed for a PSBT, as gm65-scanner #118
+    /// gives them: ten of a fountain of two fragments (`1-2` to `13-2`), and
+    /// the same PSBT as one code in Legacy BC-UR.
+    #[rustfmt::skip]
+    const SPECTER_PSBT_FRAMES: [&str; 11] = [
+        "UR:CRYPTO-PSBT/1-2/LPADAOCFADBTCYVTDRJPMUHDLTHKADBKJOJKIDJYZMADAEJSAOAEAEAEADEORLYNROSRFZJOROSECWRYFXDTKKVEKKFRVLDNPTSOMUQDKTNDTASNWERKHSATGEAEAEAEAEAEZCZMZMZMAOLAMTMKAEAEAEAEAECMAEBBKNSKRDONMNTOCANSINKNFTSKEMWNGYADBWJZPSBTJKHKIDAOAEAEAEAECMAEBBRTDTJOSKFTTALPTIPALOAHTSSOSTNEZETTDKTEWTAEAEAEAEAEADADCTLAWTZSAOAEAEAEBNBBGDCP",
+        "UR:CRYPTO-PSBT/2-2/LPAOAOCFADBTCYVTDRJPMUHDLTAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAOAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFFLDYFYAOCXFSGRSSWDCFUENSWKJEDTNNDEVAEYPRDIMKZOTDNLWPCSSBTDBTTDWETPRTAHMSKOAOCXKSTYWSGSGSLTFTWYRHBBIARPBKKPDSWYTEFXECBADWYLMYPMUOGAVDNEUEEYOLHPADAEAEAEAEBDGDGTIM",
+        "UR:CRYPTO-PSBT/4-2/LPAAAOCFADBTCYVTDRJPMUHDLTAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAOAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFFLDYFYAOCXFSGRSSWDCFUENSWKJEDTNNDEVAEYPRDIMKZOTDNLWPCSSBTDBTTDWETPRTAHMSKOAOCXKSTYWSGSGSLTFTWYRHBBIARPBKKPDSWYTEFXECBADWYLMYPMUOGAVDNEUEEYOLHPADAEAEAEAEMKSOATFS",
+        "UR:CRYPTO-PSBT/5-2/LPAHAOCFADBTCYVTDRJPMUHDLTAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAOAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFFLDYFYAOCXFSGRSSWDCFUENSWKJEDTNNDEVAEYPRDIMKZOTDNLWPCSSBTDBTTDWETPRTAHMSKOAOCXKSTYWSGSGSLTFTWYRHBBIARPBKKPDSWYTEFXECBADWYLMYPMUOGAVDNEUEEYOLHPADAEAEAEAEGTSGCSZO",
+        "UR:CRYPTO-PSBT/6-2/LPAMAOCFADBTCYVTDRJPMUHDLTHKCHBKIEOTOLTSBEAYWLVAQZWLNNESLBIDETBZHHTAGYZTCFVLCFRSOXLFHHTESFWSKIRFPKRTESGUCFAHMHFMLYHTPDYTWNTYGLSPVTTTEHHEGRAMSENLTTPDFYAOCXFSGRTDWDBTOXHKGLTOOSGDECKNHPSPCAHLSFCNSPWEBDOSKBAEOYQZRDSAAHMSKOAOENKSRTDLIHFNFWAEEMFNSSTDFMBSOEWSDTGSRYVEDRZMATMYPMUOGAVDNNURDPDSPYZOAOAEAEAEBDBEFLOL",
+        "UR:CRYPTO-PSBT/8-2/LPAYAOCFADBTCYVTDRJPMUHDLTAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAOAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFFLDYFYAOCXFSGRSSWDCFUENSWKJEDTNNDEVAEYPRDIMKZOTDNLWPCSSBTDBTTDWETPRTAHMSKOAOCXKSTYWSGSGSLTFTWYRHBBIARPBKKPDSWYTEFXECBADWYLMYPMUOGAVDNEUEEYOLHPADAEAEAEAEIELEMDTD",
+        "UR:CRYPTO-PSBT/9-2/LPASAOCFADBTCYVTDRJPMUHDLTAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAOAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFFLDYFYAOCXFSGRSSWDCFUENSWKJEDTNNDEVAEYPRDIMKZOTDNLWPCSSBTDBTTDWETPRTAHMSKOAOCXKSTYWSGSGSLTFTWYRHBBIARPBKKPDSWYTEFXECBADWYLMYPMUOGAVDNEUEEYOLHPADAEAEAEAEPALDLEBB",
+        "UR:CRYPTO-PSBT/10-2/LPBKAOCFADBTCYVTDRJPMUHDLTHKCHBKIEOTOLTSBEAYWLVAQZWLNNESLBIDETBZHHTAGYZTCFVLCFRSOXLFHHTESFWSKIRFPKRTESGUCFAHMHFMLYHTPDYTWNTYGLSPVTTTEHHEGRAMSENLTTPDFYAOCXFSGRTDWDBTOXHKGLTOOSGDECKNHPSPCAHLSFCNSPWEBDOSKBAEOYQZRDSAAHMSKOAOENKSRTDLIHFNFWAEEMFNSSTDFMBSOEWSDTGSRYVEDRZMATMYPMUOGAVDNNURDPDSPYZOAOAEAEAEYLGUTLGA",
+        "UR:CRYPTO-PSBT/12-2/LPBNAOCFADBTCYVTDRJPMUHDLTHKADBKJOJKIDJYZMADAEJSAOAEAEAEADEORLYNROSRFZJOROSECWRYFXDTKKVEKKFRVLDNPTSOMUQDKTNDTASNWERKHSATGEAEAEAEAEAEZCZMZMZMAOLAMTMKAEAEAEAEAECMAEBBKNSKRDONMNTOCANSINKNFTSKEMWNGYADBWJZPSBTJKHKIDAOAEAEAEAECMAEBBRTDTJOSKFTTALPTIPALOAHTSSOSTNEZETTDKTEWTAEAEAEAEAEADADCTLAWTZSAOAEAEAEDAGHUTBD",
+        "UR:CRYPTO-PSBT/13-2/LPBTAOCFADBTCYVTDRJPMUHDLTAECMAEBBTISSOTWSASWLMSRPWLNNESKBGYMYVLVECYBYLKOYCPAOAOVDPYDAEMRETYNNMSAXASPKVTJTNNGAWFJZVYSOZERKTYGLSPVTTTSFNBQZYTSRCFFLDYFYAOCXFSGRSSWDCFUENSWKJEDTNNDEVAEYPRDIMKZOTDNLWPCSSBTDBTTDWETPRTAHMSKOAOCXKSTYWSGSGSLTFTWYRHBBIARPBKKPDSWYTEFXECBADWYLMYPMUOGAVDNEUEEYOLHPADAEAEAEAEGUIOYTMN",
+        "UR:BYTES/TYQS5URNVF607QGQWYPQQQQQQYC59NQ5ZCJRZVRKSQ56GS3FHWZ70GTUGT3XANQ9G9Z80N24LUVNVQQQQQQQPL0LLLLSYU6EVGPQQQQQQQTQQ9ZGGWHHXT5XVJCKQS67TD3SXJAPWNL9HCUQJ6VQQQQQQQQPVQQ54VL57ZVXJ3SV0SF5KCG59G269CHCYWEFQQQQQQQQQYQ3LQ8SLGPQQQQQQQTQQ9XSCJ377Z0FJ7MWN83E0EGCLCLYRGGCEGFZQGPW02E9X76AF85HQVY64CRWNEYLXM8PE8LTH4ZWERSDRN9QKNUUXX28XPZQYGPGJVMTZA2ML0439YFCAJ928VYKMGJLREZREUR3XPMLHQH77D7HG5PZQCZ5VZ29XG8WJQNMTV7S2Z7TXFDGDC0RC6CJW9URKNZL9RF4RMXMQYQQQQQYLPTTT",
+    ];
+
     #[test]
     fn single_frame_token_imports_directly() {
         let mut asm = ScanAssembler::new();
@@ -280,5 +298,199 @@ mod tests {
             }
             other => panic!("expected TokenReady(21 sat), got {other:?}"),
         }
+    }
+
+    /// A PSBT as a test vector: the magic of a PSBT, then bytes that differ
+    /// from one another, so that a message put together wrong does not read
+    /// as right.
+    fn psbt_of(len: usize) -> Vec<u8> {
+        let mut psbt = alloc::vec![0u8; len];
+        psbt[..5].copy_from_slice(b"psbt\xff");
+        for (i, byte) in psbt.iter_mut().skip(5).enumerate() {
+            *byte = (i as u8).wrapping_mul(7) ^ ((i >> 8) as u8);
+        }
+        psbt
+    }
+
+    /// A PSBT as the message of a fountain: a CBOR byte string with no tag,
+    /// the form a Specter-DIY sends (its PSBT of 266 bytes is a message of
+    /// 269).
+    fn crypto_psbt(psbt: &[u8]) -> Vec<u8> {
+        assert!(psbt.len() < 65536);
+        let mut message = vec![0x59];
+        message.extend_from_slice(&(psbt.len() as u16).to_be_bytes());
+        message.extend_from_slice(psbt);
+        message
+    }
+
+    #[test]
+    fn firmware_ur_limits_decode_the_frames_of_gm65_scanner_118() {
+        let (fountain, legacy) = (&SPECTER_PSBT_FRAMES[..10], SPECTER_PSBT_FRAMES[10]);
+
+        // what the crate makes of the frames with no limits but its defaults
+        let mut reference = gm65_scanner::UrDecoder::new();
+        let mut psbt = None;
+        for frame in fountain {
+            if let Some(decoded) = reference.feed(frame.as_bytes()) {
+                psbt = Some(decoded);
+            }
+        }
+        let psbt = psbt.expect("the fountain of the issue whole under the defaults");
+        reference.reset();
+        let legacy_psbt = reference
+            .feed(legacy.as_bytes())
+            .expect("the Legacy BC-UR code of the issue read under the defaults");
+        assert_eq!(psbt.len(), 266);
+        assert!(psbt.starts_with(b"psbt\xff"));
+        assert!(legacy_psbt.starts_with(b"psbt\xff"));
+
+        // the assembler of the scanning screen, under the firmware's limits:
+        // the progress stays within the fountain, and what comes out whole is
+        // the PSBT
+        let mut asm = ScanAssembler::new();
+        let mut whole_at = None;
+        for (read, frame) in fountain.iter().enumerate() {
+            match asm.process(frame.as_bytes()) {
+                ScanOutcome::KeepScanning { received, total } => {
+                    assert_eq!(total, 2);
+                    assert!(received <= 2);
+                }
+                ScanOutcome::ShowPayload(QrPayload::PlainText(data)) => {
+                    assert_eq!(data, psbt, "fountain frame {} of the issue", read + 1);
+                    whole_at = whole_at.or(Some(read + 1));
+                }
+                other => panic!("fountain frame {} of the issue: {other:?}", read + 1),
+            }
+        }
+        assert_eq!(whole_at, Some(2), "whole from its frames 1-2 and 2-2");
+
+        let mut asm = ScanAssembler::new();
+        match asm.process(legacy.as_bytes()) {
+            ScanOutcome::ShowPayload(QrPayload::PlainText(data)) => assert_eq!(data, legacy_psbt),
+            other => panic!("the Legacy BC-UR code of the issue: {other:?}"),
+        }
+    }
+
+    /// Feeds the frames to the assembler of a new scanning session; the number
+    /// of the frame the PSBT came out whole at, checking that it is the PSBT,
+    /// or `None` if none of them made it whole.
+    fn reads_to_whole(frames: &[&str], psbt: &[u8]) -> Option<usize> {
+        let mut asm = ScanAssembler::new();
+        for (read, frame) in frames.iter().enumerate() {
+            match asm.process(frame.as_bytes()) {
+                ScanOutcome::KeepScanning { .. } => {}
+                ScanOutcome::ShowPayload(QrPayload::PlainText(data)) => {
+                    assert_eq!(data, psbt);
+                    return Some(read + 1);
+                }
+                other => panic!("frame {}: {other:?}", read + 1),
+            }
+        }
+        None
+    }
+
+    #[test]
+    fn firmware_ur_limits_decode_a_psbt_of_8_kib_in_frames_of_about_500_bytes() {
+        let limits = crate::qr::FIRMWARE_UR_LIMITS;
+        let psbt = psbt_of(8 * 1024);
+        let message = crypto_psbt(&psbt);
+        assert!(message.len() <= limits.max_message_bytes);
+
+        // Bytewords writes two characters for a byte: fragments of 228 bytes
+        // come to frames of 512 to 515 bytes
+        let mut encoder = ur::Encoder::new(&message, 228, "crypto-psbt").expect("a fountain");
+        let fragments = encoder.fragment_count();
+        assert_eq!(fragments, message.len().div_ceil(228));
+        assert_eq!(fragments, 36);
+        let frames: Vec<String> = (0..limits.max_frames)
+            .map(|_| encoder.next_part().expect("a frame"))
+            .collect();
+        let shortest = frames.iter().map(String::len).min().unwrap();
+        let longest = frames.iter().map(String::len).max().unwrap();
+        assert!(
+            shortest >= 480 && longest <= 560,
+            "frames of {shortest} to {longest} bytes"
+        );
+
+        let shown: Vec<&str> = frames.iter().map(String::as_str).collect();
+        let mut asm = ScanAssembler::new();
+        assert!(matches!(
+            asm.process(shown[0].as_bytes()),
+            ScanOutcome::KeepScanning {
+                received: 1,
+                total: 36
+            }
+        ));
+
+        // in the order a wallet shows them: whole with as many frames as
+        // fragments; the progress stays within the fountain on the way
+        assert_eq!(reads_to_whole(&shown, &psbt), Some(fragments));
+        // three frames lost: a few frames more than fragments
+        let kept: Vec<&str> = shown
+            .iter()
+            .enumerate()
+            .filter(|(read, _)| ![4, 17, 30].contains(read))
+            .map(|(_, frame)| *frame)
+            .collect();
+        assert_eq!(kept.len(), 43);
+        assert_eq!(reads_to_whole(&kept, &psbt), Some(42));
+        // its first two frames lost: not whole in the 44 the limits read
+        assert_eq!(reads_to_whole(&shown[2..], &psbt), None);
+    }
+
+    #[test]
+    fn firmware_ur_limits_refuse_what_is_beyond_them() {
+        // of 456, 512 and 658 bytes: the crate's defaults read each, and the
+        // firmware's limits are what refuse them
+        let refused = [
+            // a fountain of 41 fragments
+            ur::Encoder::new(&psbt_of(8 * 1024), 200, "crypto-psbt")
+                .expect("a fountain")
+                .next_part()
+                .expect("a frame"),
+            // a message of 8197 bytes and one more
+            ur::Encoder::new(&crypto_psbt(&psbt_of(8195)), 228, "crypto-psbt")
+                .expect("a fountain")
+                .next_part()
+                .expect("a frame"),
+            // a frame of 658 bytes, in parts
+            format!("ur:bytes/1-1/hash/{}", "x".repeat(640)),
+        ];
+        for (frame, frame_bytes) in refused.iter().zip([456usize, 512, 658]) {
+            assert_eq!(frame.len(), frame_bytes, "{frame:.30}");
+            assert!(gm65_scanner::parse_ur_fragment(frame.as_bytes()).is_some());
+            let mut asm = ScanAssembler::new();
+            assert!(
+                matches!(asm.process(frame.as_bytes()), ScanOutcome::InvalidFragment),
+                "{frame:.30}"
+            );
+            assert_eq!(asm.progress(), (0, 0));
+        }
+
+        // the most they take: a fountain of 40 fragments, a sequence of 40 parts
+        let mut encoder =
+            ur::Encoder::new(&psbt_of(8 * 1024), 205, "crypto-psbt").expect("a fountain");
+        assert_eq!(encoder.fragment_count(), 40);
+        let mut asm = ScanAssembler::new();
+        match asm.process(encoder.next_part().expect("a frame").as_bytes()) {
+            ScanOutcome::KeepScanning {
+                received: 1,
+                total: 40,
+            } => {}
+            other => panic!("a fountain of 40 fragments: {other:?}"),
+        }
+        let mut asm = ScanAssembler::new();
+        assert!(matches!(
+            asm.process(&fragment(1, 40, "h", "aa")),
+            ScanOutcome::KeepScanning {
+                received: 1,
+                total: 40
+            }
+        ));
+        let mut asm = ScanAssembler::new();
+        assert!(matches!(
+            asm.process(&fragment(1, 41, "h", "aa")),
+            ScanOutcome::InvalidFragment
+        ));
     }
 }

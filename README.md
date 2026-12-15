@@ -184,7 +184,9 @@ The **native simulator** runs `micronuts-app` against `MockHardware`
 - **Animated UR** — `ur:bytes` multi-part framing with hash binding;
   reassembly lives on-device (`scanflow.rs`), in the wallet GM65 path, and
   in the gm65 crate's `UrDecoder`. Real tokens never fit one QR frame
-  (~92 B/frame measured on the bench).
+  (~92 B/frame measured on the bench). The firmware builds every `UrDecoder`
+  with `FIRMWARE_UR_LIMITS` (`micronuts-app/src/qr/mod.rs`): what a hostile
+  frame stream can hold is kept to half its 128 KiB heap.
 
 ## Pinned Dependencies
 
@@ -193,7 +195,7 @@ consumes directly — publication to crates.io is tracked by #41/#42/#43):
 
 | Crate | Pin | Source |
 |-------|-----|--------|
-| `gm65-scanner` | `2af431f` | Amperstrand original |
+| `gm65-scanner` | `f57ef60` | Amperstrand original |
 | `embassy-stm32f469i-disco` | `1c0dd34` | Amperstrand original BSP |
 
 Everything else is crates.io — including the full embassy stack
