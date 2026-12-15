@@ -195,7 +195,7 @@ consumes directly — publication to crates.io is tracked by #41/#42/#43):
 
 | Crate | Pin | Source |
 |-------|-----|--------|
-| `gm65-scanner` | `1445cce` | Amperstrand original |
+| `gm65-scanner` | `67ad08c` | Amperstrand original |
 | `embassy-stm32f469i-disco` | `1c0dd34` | Amperstrand original BSP |
 
 Everything else is crates.io — including the full embassy stack

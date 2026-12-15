@@ -3064,7 +3064,7 @@ dependencies = [
 [[package]]
 name = "gm65-scanner"
 version = "0.2.0"
-source = "git+https://github.com/Amperstrand/gm65-scanner?rev=1445cceb0eda09b6bc8ef51a324d2c8c2e73546f#1445cceb0eda09b6bc8ef51a324d2c8c2e73546f"
+source = "git+https://github.com/Amperstrand/gm65-scanner?rev=67ad08c7efb0e82509bc0bba53edaa9002f9cf89#67ad08c7efb0e82509bc0bba53edaa9002f9cf89"
 dependencies = [
  "bech32 0.12.0",
  "defmt 1.1.1",
