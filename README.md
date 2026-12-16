@@ -197,15 +197,16 @@ consumes directly — publication to crates.io is tracked by #41/#42/#43):
 |-------|-----|--------|
 | `gm65-scanner` | `67ad08c` | Amperstrand original |
 | `embassy-stm32f469i-disco` | `1c0dd34` | Amperstrand original BSP |
+| `ur` | `348bdf5` (`main`, tag `v0.5.2-amperstrand.1`), through a `[patch.crates-io]` in the three workspaces | Fork of dspicher/ur-rs: its `master` (0.5.2) plus the bounds of the decoder (dspicher/ur-rs#262), until a release on crates.io has them (Amperstrand/ops#84) |
 
 Everything else is crates.io — including the full embassy stack
 (`embassy-stm32` 0.6, `embassy-executor` 0.10, `embassy-time` 0.5,
-`embassy-usb` 0.6, `cortex-m` 0.7): **no forks and no `[patch.crates-io]`**
-(the 2026-07 Linux-LLVM `wfe`/`sev` blocker no longer reproduces; Linux CI
-builds the firmware green). Other key deps: `k256`, `sha2`, `minicbor`,
-`embedded-graphics` 0.8, `qrcodegen-no-heap` 1.8, `stm32-metapac` 21,
-`defmt` 1.0, `heapless`; wallet adds `slint` 1.15, `ureq` (native),
-`rqrr` 0.11 + `wasm-bindgen`/`web-sys` (wasm).
+`embassy-usb` 0.6, `cortex-m` 0.7): **no other fork and no other
+`[patch.crates-io]`** (the 2026-07 Linux-LLVM `wfe`/`sev` blocker no longer
+reproduces; Linux CI builds the firmware green). Other key deps: `k256`,
+`sha2`, `minicbor`, `embedded-graphics` 0.8, `qrcodegen-no-heap` 1.8,
+`stm32-metapac` 21, `defmt` 1.0, `heapless`; wallet adds `slint` 1.15,
+`ureq` (native), `rqrr` 0.11 + `wasm-bindgen`/`web-sys` (wasm).
 
 ## USB CDC Protocol
 

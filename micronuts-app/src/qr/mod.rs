@@ -181,7 +181,7 @@ use gm65_scanner::UrDecoder as Gm65UrDecoder;
 /// of every frame it reads until the decoder is reset, and the defaults of the
 /// crate let a stream that never completes hold about 5 MiB of a 128 KiB
 /// heap. The most these five numbers let a hostile stream hold, by the
-/// formulas in the doc of `UrLimits` (gm65-scanner `a2eac01`, a 32-bit
+/// formulas in the doc of `UrLimits` (gm65-scanner `67ad08c`, a 32-bit
 /// target). One decoder holds one sequence at a time, so the most is the most
 /// of one form:
 ///
