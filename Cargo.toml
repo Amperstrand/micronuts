@@ -67,6 +67,19 @@ static_cell = "2.1.1"
 heapless = "0.9"
 critical-section = "1.2"
 
+# `ur` 0.5.2 from the fork of the organization, by a patch of the registry crate (no
+# dependency changed): the decoder of the registry crate allocates by what a part declares,
+# with no bound. One QR frame of 111 characters asks for 34 GB (A/B of 2026-12-15:
+# dspicher/ur-rs#262). The limits of our own decoders stay (`UrLimits` of gm65-scanner,
+# `FIRMWARE_UR_LIMITS` here): they set the numbers of the device. The patch puts a bound into
+# `ur` itself, on by default, for every caller in the workspace. The code is the registry's
+# otherwise: the `master` of dspicher/ur-rs (0.5.2) plus one commit, offered upstream as
+# dspicher/ur-rs#262 and kept on `main` of the fork until a release on crates.io has it.
+# The record, the resync and the way out: Amperstrand/ops#84. A patch is read from the root
+# of its own workspace only; `micronuts-esp32-mint` and `micronuts-app/fuzz` carry the block.
+[patch.crates-io]
+ur = { git = "https://github.com/Amperstrand/ur-rs.git", rev = "348bdf5713222caa2f939f8b980ce15d449ce6b7" }
+
 [profile.release]
 debug = true
 lto = true
