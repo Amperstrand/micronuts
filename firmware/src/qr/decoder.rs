@@ -11,6 +11,7 @@ use cashu_core_lite::TokenV4;
 use core::fmt;
 
 use gm65_scanner::{parse_ur_fragment, ParsedUrFragment, PayloadType};
+use micronuts_app::qr::FIRMWARE_UR_LIMITS;
 
 #[derive(Debug, Clone)]
 pub enum QrPayload {
@@ -171,8 +172,11 @@ use gm65_scanner::UrDecoder as Gm65UrDecoder;
 pub struct UrDecoder(Gm65UrDecoder);
 
 impl UrDecoder {
+    /// A decoder holding a frame to the firmware's limits
+    /// (`micronuts_app::qr::FIRMWARE_UR_LIMITS`), as the one of the scanning
+    /// screen does.
     pub fn new() -> Self {
-        Self(Gm65UrDecoder::new())
+        Self(Gm65UrDecoder::with_limits(FIRMWARE_UR_LIMITS))
     }
 
     pub fn reset(&mut self) {
