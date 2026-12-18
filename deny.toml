@@ -171,3 +171,24 @@ crate = "microfips-service"
 expression = "MIT"
 license-files = [{ path = "../../LICENSE", hash = 0x0 }]
 
+[sources]
+# (#184) Which origins a crate may come from. A lock that names a git
+# origin not on this list turns the `deny` job red, so a new origin is a
+# line of the pull request that brings it, which a reviewer reads: #182
+# moved `ur` between two origins and only the pull request said so. One
+# origin here is not of the organization: dspicher/ur-rs, where the
+# decoder bounds landed (Amperstrand/ops#84). The archived
+# Amperstrand/ur-rs is not on the list on purpose: a lock that still
+# names it fails.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = [
+    "https://github.com/Amperstrand/embassy-stm32f469i-disco",
+    "https://github.com/Amperstrand/fips-protocol-defs-mvp",
+    "https://github.com/Amperstrand/gm65-scanner",
+    "https://github.com/Amperstrand/microfips",
+    "https://github.com/Amperstrand/mfrc522-rs",
+    "https://github.com/Amperstrand/nt35510",
+    "https://github.com/dspicher/ur-rs",
+]
