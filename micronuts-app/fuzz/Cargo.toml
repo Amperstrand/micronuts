@@ -23,9 +23,9 @@ bench = false
 
 [workspace]
 
-# `ur` from the fork of the organization: the block of the root `Cargo.toml` of the
+# `ur` from the `master` of dspicher/ur-rs: the block of the root `Cargo.toml` of the
 # repository, where the reason, the commit and the way out are (dspicher/ur-rs#262,
 # Amperstrand/ops#84). A patch is read from the root of its own workspace only, and a fuzz
 # crate is one.
 [patch.crates-io]
-ur = { git = "https://github.com/Amperstrand/ur-rs.git", rev = "348bdf5713222caa2f939f8b980ce15d449ce6b7" }
+ur = { git = "https://github.com/dspicher/ur-rs.git", rev = "fcbb85df53b2949502bdfef6e3d4cf7c439cfce4" }

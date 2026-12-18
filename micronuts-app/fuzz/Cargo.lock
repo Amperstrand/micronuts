@@ -825,7 +825,7 @@ checksum = "e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75"
 [[package]]
 name = "ur"
 version = "0.5.2"
-source = "git+https://github.com/Amperstrand/ur-rs.git?rev=348bdf5713222caa2f939f8b980ce15d449ce6b7#348bdf5713222caa2f939f8b980ce15d449ce6b7"
+source = "git+https://github.com/dspicher/ur-rs.git?rev=fcbb85df53b2949502bdfef6e3d4cf7c439cfce4#fcbb85df53b2949502bdfef6e3d4cf7c439cfce4"
 dependencies = [
  "bitcoin_hashes",
  "crc",
