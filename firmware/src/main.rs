@@ -136,14 +136,15 @@ async fn main(spawner: Spawner) {
         unsafe { core::slice::from_raw_parts_mut(sdram_base as *mut u8, fb_size_bytes) };
     #[allow(unexpected_cfgs)]
     #[cfg(not(rust_analyzer))]
-    let display = DisplayCtrl::new(
+    let display = DisplayCtrl::try_new(
         framebuffer,
         p.LTDC,
         p.DSIHOST,
         p.PJ2,
         p.PH7,
         BoardHint::ForceNt35510,
-    );
+    )
+    .expect("display init");
     #[allow(unexpected_cfgs)]
     #[cfg(rust_analyzer)]
     let display: DisplayCtrl = loop {};
