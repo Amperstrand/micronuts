@@ -2079,7 +2079,7 @@ dependencies = [
 [[package]]
 name = "embassy-stm32f469i-disco"
 version = "0.3.0"
-source = "git+https://github.com/Amperstrand/embassy-stm32f469i-disco?tag=v0.3.0#2ff1f2af85350a7612c9827547cdf72a1fa77112"
+source = "git+https://github.com/Amperstrand/embassy-stm32f469i-disco?rev=2ff1f2a#2ff1f2af85350a7612c9827547cdf72a1fa77112"
 dependencies = [
  "cortex-m",
  "embassy-stm32",
@@ -5463,7 +5463,7 @@ dependencies = [
 [[package]]
 name = "pdm-cic"
 version = "0.1.0"
-source = "git+https://github.com/Amperstrand/embassy-stm32f469i-disco?tag=v0.3.0#2ff1f2af85350a7612c9827547cdf72a1fa77112"
+source = "git+https://github.com/Amperstrand/embassy-stm32f469i-disco?rev=2ff1f2a#2ff1f2af85350a7612c9827547cdf72a1fa77112"
 
 [[package]]
 name = "percent-encoding"

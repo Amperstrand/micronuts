@@ -60,7 +60,8 @@ embassy-usb-synopsys-otg = { version = "0.3.3" }
 embassy-sync = { version = "0.8.0" }
 embassy-futures = { version = "0.1.2" }
 
-embassy-stm32f469i-disco = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", tag = "v0.3.0" }
+# The tag v0.3.0 (2ff1f2a): the BSP's first, board-run 2026-12-23 — the fleet's one pin for this board.
+embassy-stm32f469i-disco = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "2ff1f2a" }
 
 linked_list_allocator = "0.10.6"
 static_cell = "2.1.1"
