@@ -1,0 +1,15 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    Amperstrand/cashu-nfc-matrix evidence/2026-12-26-nightshift/nucula-selftest-bench.log
+#   one run; hil-run1/t6-crypto-bench.txt has 3489 / 19879 / 56764 us/op for the same three lines
+nucula> bench
+benchmarking crypto primitives...
+I crypto_test: hash_to_curve x100: 3489 us/op
+I crypto_test: blind_message x50: 19879 us/op
+I crypto_test: verify_dleq   x50: 56764 us/op
+done (results logged at info level)

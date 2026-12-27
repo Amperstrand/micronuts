@@ -1,0 +1,32 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    Amperstrand/cashu-nfc-matrix evidence/2026-12-27-phone-nfc/acr-nucula/pay-v3-cashuA-console.log
+#   the payer wrote a V3 cashuA token (21 sat, 3 proofs) as an NDEF text record, NLEN last
+nucula> nfc request 21
+requesting 21 sat via NFC...
+nucula> I nfc: creq: creqAo2FhFWF1Y3NhdGFz9Q
+I ndef: NDEF message set: 32 bytes (text 23 chars)
+I wifi: Set ps type: 0, coexist: 0
+
+I http: GET http://192.168.13.221:3338/v1/info -> 200 in <ms> ms (<n> B, heap <n>, largest <n>)
+I ndef: SELECT AID
+I ndef: SELECT CC file
+I ndef: SELECT NDEF file (32 bytes)
+I ndef: SELECT NDEF file (32 bytes)
+I ndef: NLEN header: 1780
+I ndef: complete NDEF message received (1782 bytes)
+I nfc: NDEF written (1782 bytes)
+I nfc: cashu token (1770 chars)
+I nfc: token: 21 sat, 3 proofs from http://192.168.13.221:3338
+I http: POST http://192.168.13.221:3338/v1/swap -> 200 in <ms> ms (<n> B, heap <n>, largest <n>)
+I wallet: swap: 3 inputs -> 3 new + 0 change (fee=0)
+I wallet: received 21 sat (3 proofs)
+W wallet: [0] saved 3 proofs (557 bytes)
+I nfc: redeemed 21 sat (3 proofs)
+
+NFC payment received: 21 sat

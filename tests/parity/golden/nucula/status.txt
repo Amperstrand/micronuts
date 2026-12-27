@@ -1,0 +1,25 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    Amperstrand/cashu-nfc-matrix evidence/2026-12-27-phone-nfc/acr-nucula/pay-v3-cashuA-console.log
+#   mint [0] is the micronuts mint (v1-format keyset id), [1] is testnut (v2 ids)
+nucula> status
+wifi:    connected
+nfc:     off
+heap:    <n> bytes free
+unit:    sat (default)
+mints:   2/3
+[0] http://192.168.13.221:3338
+    active:  0022e025867793d1 (sat, 8 keys)
+    keysets: 1
+    proofs:  0
+[1] https://testnut.cashu.space
+    active:  013d5b4d13ec4f3c8bddcaeab070975ef231a58f4a1035045f63f9039b4e26d080 (msat, 32 keys)
+    active:  010eca897fd3b9d496c4ef28de870727ef616cb0a05404035c65cf5cc6fa879504 (usd, 32 keys)
+    active:  017bc604aaa08e9b58804bdd552286f15d75ebdaa3d1bccc2a52fc7406b4040fda (sat, 32 keys)
+    keysets: 3
+    proofs:  0

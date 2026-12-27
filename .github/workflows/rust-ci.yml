@@ -463,6 +463,26 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: python3 scripts/ur_patch_guard.py
 
+  parity-overview:
+    # docs/PARITY.md is the owner's parity overview (nucula, the C firmware,
+    # against micronuts): what docs/parity.json renders, every row with a
+    # class and citations on both sides (or a named absence), every
+    # must-match row with a test or `untested`, and the nucula board's golden
+    # transcripts (tests/parity/golden/) with their provenance. Stdlib
+    # python only; the Rust half (cashu-core-lite/tests/parity_golden.rs)
+    # runs in host-tests.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The overview is what its data renders
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 tools/parity_overview.py --check
+      - name: Rows, citations and golden transcripts hold
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 -m unittest discover -s tests/parity -v
+
   esp32-build:
     # Cross-build the ESP32 (esp-idf std) mint front-end. ccid-firmware-rs
     # pattern: espup + cached Espressif tools + cargo +esp, built from the

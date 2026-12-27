@@ -1,0 +1,14 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    session #309 note /tmp/opencode/nightshift-notes/nucula/console-main-stickup1.log (uncommitted; /tmp is swept on this host)
+#   the token was redeemed by cdk-cli afterwards (evidence/2026-12-26-nightshift/RESULTS.md); the mint was in-memory and is gone
+stickup
+[0] http://192.168.13.221:3338: 21 sat in 3 proofs
+<cashuB TOKEN REDACTED: 960 chars, V4>
+W wallet: [0] saved 0 proofs (8 bytes)
+[0] drained sat

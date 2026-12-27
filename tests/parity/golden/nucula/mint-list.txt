@@ -1,0 +1,37 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    Amperstrand/cashu-nfc-matrix evidence/2026-12-27-phone-nfc/console-01-tls-testnut.log
+#   `mint list` before and after `mint add https://testnut.cashu.space`; then `mint info` without an index
+mint list
+[0] http://192.168.13.221:3338  (1 keysets, 0 sat)
+1/3 slots used
+nucula> I nci: card-emu mode ok
+I nci: start discovery
+I nci: listening for NFC readers
+I nfc: PN7160 ready
+I main_task: Returned from app_main()
+mint add https://testnut.cashu.space
+I wallet_store: added mint [1]: https://testnut.cashu.space
+added mint [1]: https://testnut.cashu.space
+loading keysets...
+I esp-x509-crt-bundle: Certificate validated
+I http: GET https://testnut.cashu.space/v1/keysets -> 200 in <ms> ms (<n> B, heap <n>, largest <n>)
+I http: GET https://testnut.cashu.space/v1/keys -> 200 in <ms> ms (<n> B, heap <n>, largest <n>)
+I wallet: loaded 3 keyset(s) from https://testnut.cashu.space (total 3 after merge)
+I wallet:   keyset 013d5b4d13ec4f3c8bddcaeab070975ef231a58f4a1035045f63f9039b4e26d080 unit=msat active=1 keys=32 fee=100
+I wallet:   keyset 010eca897fd3b9d496c4ef28de870727ef616cb0a05404035c65cf5cc6fa879504 unit=usd active=1 keys=32 fee=100
+I wallet:   keyset 017bc604aaa08e9b58804bdd552286f15d75ebdaa3d1bccc2a52fc7406b4040fda unit=sat active=1 keys=32 fee=100
+I wallet: [1] saved 3 keysets (7807 bytes total)
+nucula> mint list
+[0] http://192.168.13.221:3338  (1 keysets, 0 sat)
+[1] https://testnut.cashu.space  (3 keysets, 0 sat)
+2/3 slots used
+nucula> mint info
+error: multiple mints, specify index
+  [0] http://192.168.13.221:3338
+  [1] https://testnut.cashu.space

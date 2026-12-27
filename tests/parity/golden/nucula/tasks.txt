@@ -1,0 +1,20 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    Amperstrand/cashu-nfc-matrix evidence/2026-12-26-nightshift/hil-run1/t6-wallet-state.txt
+name             prio  stack-min
+console             5       5832
+IDLE                0       1236
+keypad_ui           3       3672
+tiT                18       3060
+wifi_sup            3       3728
+keypad              4       2384
+wifi               23       4672
+esp_timer          22       3704
+sys_evt            20        868
+wifi_drain          4       7888
+Tmr Svc             1       1788

@@ -1,0 +1,61 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    Amperstrand/cashu-nfc-matrix evidence/2026-12-26-nightshift/nucula-selftest-bench.log
+nucula> selftest
+running self-tests (details logged at info level)...
+I crypto_test: running crypto test vectors
+I crypto_test: sha256: ok
+I crypto_test: hash_to_curve 1: OK
+I crypto_test: hash_to_curve 2: OK
+I crypto_test: hash_to_curve 3: OK
+I crypto_test: blind_message 1: OK
+I crypto_test: blind_message 2: OK
+I crypto_test: unblind: OK
+I crypto_test: DLEQ BlindSignature: OK
+I crypto_test: DLEQ Proof: OK
+I crypto_test: NUT-13 V2 counter=0: OK
+I crypto_test: NUT-13 V2 counter=1: OK
+I crypto_test: NUT-13 V2 counter=2: OK
+I crypto_test: NUT-13 V2 counter=3: OK
+I crypto_test: NUT-13 V2 counter=4: OK
+I crypto_test: NUT-13 V2: all test vectors passed
+I crypto_test: all crypto tests passed
+I keyset: keyset_id v1 ok (00748e67013c1a1f)
+I keyset: keyset_id v2 (no fee/expiry) ok (018fa0e10e36d5d1d5bb784c8081c2dac0dcd022d9d188e96c320e5a7016c9883c)
+I keyset: keyset_id v2 (fee+expiry) ok (0127b003570e6f98b4723c574db6020d48a1c3bfe0a754e019f98a9546b8e922c1)
+I unit: fmt sat ok ("21 sat")
+I unit: fmt usd cents ok ("12.34 usd")
+I unit: fmt usd zero-pad ok ("0.05 usd")
+I unit: fmt jpy whole ok ("100 jpy")
+I unit: fmt btc 8dp ok ("1.23456789 btc")
+I unit: fmt custom raw ok ("42 widget-42")
+I unit: fmt negative ok ("-2.50 eur")
+I unit: fmt int64 max ok ("9223372036854775807 sat")
+I unit: fmt null unit ok ("7 ?")
+I unit: normalize ok ("usd")
+I unit: unit_token_valid ok
+I cashu_json: mint quote legacy ok
+I cashu_json: mint quote pr382 ok
+I cashu_json: mint quote paid-out ok
+I cashu_json: melt quote no fee_reserve ok
+I cashu_json: mint info matrix ok
+I selftest: hex round-trip ok
+I selftest: base64url round-trip ok
+I selftest: base64url unpadded ok
+I selftest: split_amount ok
+I selftest: nut10 parse ok
+I cashu_cbor: decoded V4 token: 2 proofs from https://mint.example
+I selftest: cbor v4 round-trip ok
+I wallet: calculate_fee ok
+I wallet: unit views ok
+I wallet: select_proofs happy ok
+E wallet: select_proofs: insufficient sat balance (15 < 100)
+I wallet: select_proofs insufficient ok
+I wallet: resolve_keyset ok
+I wallet: blank_output_count ok
+self-tests PASSED

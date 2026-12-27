@@ -1,0 +1,28 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    session #309 note /tmp/opencode/nightshift-notes/nucula/console-main-mint3.log (uncommitted; /tmp is swept on this host)
+claim <quote-id> u=sat
+I http: GET http://192.168.13.221:3338/v1/mint/quote/bolt11/<quote-id> -> 200 in <ms> ms (<n> B, heap <n>, largest <n>)
+I wallet: mint quote <quote-id>: state=PAID amount=21 mintable=21
+minting tokens...
+I nci: settings ok
+I nci: configure card-emulation mode
+I nci: card-emu mode ok
+I nci: start discovery
+I nci: listening for NFC readers
+I nfc: PN7160 ready
+I http: POST http://192.168.13.221:3338/v1/mint/bolt11 -> 200 in <ms> ms (<n> B, heap <n>, largest <n>)
+I wallet: minted 21 sat (3 proofs)
+W wallet: [0] saved 3 proofs (557 bytes)
+minted 21 sat
+nucula>
+  1 sat  (keyset 0022e025867793d1)
+  4 sat  (keyset 0022e025867793d1)
+  16 sat  (keyset 0022e025867793d1)
+  subtotal: 21 sat
+total: 21 sat
