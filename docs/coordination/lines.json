@@ -1,0 +1,50 @@
+{
+  "repo": "Amperstrand/micronuts",
+  "roadmap_issue": 196,
+  "lines": [
+    {
+      "branch": "main",
+      "role": "base",
+      "since": "2026-12-26",
+      "note": "The default branch, and the only line new work is built on."
+    },
+    {
+      "branch": "tbmg-sidecar",
+      "role": "frozen",
+      "since": "2026-12-26",
+      "note": "The walletd sidecar (micronuts-walletd, the TollGate wallet sidecar daemon) with its changes to the wallet core and cashu-core-lite: 13 commits, none on main as the same patch, no pull request, last commit 2026-11-13. Kept as a reference; what becomes of it is D1 on #196."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "state": "open",
+      "since": "2026-12-26",
+      "question": "tbmg-sidecar (the walletd sidecar: 13 commits ahead of main, 74 behind, no pull request, last commit 2026-11-13): rebase it onto main as one promotion, keep it frozen as a reference, or close it out?"
+    },
+    {
+      "id": "D2",
+      "state": "open",
+      "since": "2026-12-26",
+      "question": "#99, NFC reader silicon on the device lanes: MFRC522 first (#108 began that lane; #70 is its hardware gate), PN7160 first (the nucula-board lane), or both at once?"
+    },
+    {
+      "id": "D3",
+      "state": "open",
+      "since": "2026-12-26",
+      "question": "#101, the seed lifecycle: BIP-39 words as the form the holder sees, hex behind a flag, so a nucula wallet recovers onto micronuts hardware; or keep the raw 32-byte hex and close #101?"
+    },
+    {
+      "id": "D4",
+      "state": "open",
+      "since": "2026-12-26",
+      "question": "In what order are the parity items #98 to #104 built: features first (#100, #104), instrumentation first (#102), or spec work first (#103)?"
+    },
+    {
+      "id": "D5",
+      "state": "open",
+      "since": "2026-12-26",
+      "question": "#115, the programme umbrella, its four waves closed: keep it as the umbrella of the maintenance programme, or close it into the roadmap issue?"
+    }
+  ]
+}
