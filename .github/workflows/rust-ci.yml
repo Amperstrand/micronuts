@@ -483,6 +483,32 @@ jobs:
           PYTHONDONTWRITEBYTECODE: '1'
         run: python3 -m unittest discover -s tests/parity -v
 
+  line-ledger:
+    # The line ledger (docs/coordination/README.md): a pull request carries
+    # its registration file, and stands on a line that is live. `check`
+    # judges the pull request it runs on, and the registry (lines.json) on
+    # every run. It reads GitHub through gh, with the job's own token, and
+    # files nothing. The tests of the tool run first; they read nothing.
+    # The tool and this job come from specter-diy (#98 there).
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: The tests of the tool
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 tools/test_line_ledger.py
+      - name: The pull request is registered, and stands on a line that is live
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 tools/line_ledger.py check
+
   esp32-build:
     # Cross-build the ESP32 (esp-idf std) mint front-end. ccid-firmware-rs
     # pattern: espup + cached Espressif tools + cargo +esp, built from the

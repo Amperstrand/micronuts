@@ -1,0 +1,4 @@
+{
+ "about": "The line ledger itself: docs/coordination/, tools/line_ledger.py and its tests (from specter-diy), and the line-ledger job in CI. The roadmap issue is #196.",
+ "role": "tooling"
+}
