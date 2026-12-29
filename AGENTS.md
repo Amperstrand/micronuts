@@ -133,6 +133,9 @@ was the first removal of this audit).
 ## Key docs
 
 - `docs/ROADMAP.md` — phase order + ownership for open work
+- `docs/PARITY.md` — the parity overview with nucula, the C firmware (generated from
+  `docs/parity.json` by `tools/parity_overview.py`; behaviour half and golden
+  transcripts: `docs/parity-behaviour.md`)
 - `docs/AUDIT-2026-09-02-mint-prototype.md` — full audit + gap list
 - `micronuts-mint/PARITY.md` — upstream parity map
 - `docs/PERSISTENCE-DESIGN.md` — durable state (phases 1-3)

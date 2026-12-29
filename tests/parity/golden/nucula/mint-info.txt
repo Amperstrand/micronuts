@@ -1,0 +1,20 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    session #309 note /tmp/opencode/nightshift-notes/nucula/console-main-mint1.log (uncommitted; /tmp is swept on this host)
+#   console echo of the typed verb was eaten by an interleaved ESP-IDF log line (Amperstrand/nucula#57 item 4);
+#   the verbs are reconstructed from RESULTS.md: `mint list`, `mint info` (one mint configured)
+mint list
+[0] http://192.168.13.221:3338  (1 keysets, 0 sat)
+1/3 slots used
+nucula> mint info
+loading mint info...
+Micronuts Demo Mint
+mint:
+  bolt11 sat
+melt:
+  bolt11 sat

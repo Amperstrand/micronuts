@@ -1,0 +1,45 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    Amperstrand/cashu-nfc-matrix evidence/2026-12-27-phone-nfc/acr-nucula/acr-reads-url-console.log
+#   ACR1252U as the reader: SELECT AID, CC file, NDEF file
+nucula> nfc url https://example.com/?p=acr-kg-1
+I ndef: NDEF raw message set: 28 bytes (1 record(s))
+presenting URL via NFC (28 bytes, 120s): https://example.com/?p=acr-kg-1
+nucula> D nci: RX<< [15]: 61 05 0C 01 02 04 80 FF 01 00 80 00 00 01 80
+D nci: RX<< [16]: 00 00 0D 00 A4 04 00 07 D2 76 00 00 85 01 01 00
+I ndef: SELECT AID
+D nci: TX>> [5]: 00 00 02 90 00
+D nci: RX<< [6]: 60 06 03 01 00 01
+D nci: RX<< [10]: 00 00 07 00 A4 00 0C 02 E1 03
+I ndef: SELECT CC file
+D nci: TX>> [5]: 00 00 02 90 00
+D nci: RX<< [6]: 60 06 03 01 00 01
+D nci: RX<< [8]: 00 00 05 00 B0 00 00 0F
+D nci: TX>> [20]: 00 00 11 00 0F 20 00 3B 00 34 04 06 E1 04 70 FF 00 00 90 00
+D nci: RX<< [6]: 60 06 03 01 00 01
+D nci: RX<< [10]: 00 00 07 00 A4 00 0C 02 E1 04
+I ndef: SELECT NDEF file (30 bytes)
+D nci: TX>> [5]: 00 00 02 90 00
+D nci: RX<< [6]: 60 06 03 01 00 01
+D nci: RX<< [8]: 00 00 05 00 B0 00 00 02
+D nci: TX>> [7]: 00 00 04 00 1C 90 00
+D nci: RX<< [6]: 60 06 03 01 00 01
+D nci: RX<< [8]: 00 00 05 00 B0 00 02 1C
+D nci: TX>> [33]: 00 00 1E D1 01 18 55 04 65 78 61 6D 70 6C 65 2E 63 6F 6D 2F 3F 70 3D 61 63 72 2D 6B 67 2D 31 90 00
+D nci: RX<< [6]: 60 06 03 01 00 01
+D nci: RX<< [5]: 61 06 02 01 01
+I nfc: reader sleep (type=1/sleep reason=1/endpoint)
+I nfc: reader asleep for 2000 ms, restarting discovery
+D nci: TX>> [4]: 21 06 01 00
+D nci: RX<< [4]: 41 06 01 00
+I nci: start discovery
+D nci: TX>> [6]: 21 03 03 01 80 01
+D nci: RX<< [4]: 41 03 01 00
+I nci: listening for NFC readers
+nfc stop
+nfc stopped

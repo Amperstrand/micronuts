@@ -1,0 +1,4 @@
+{
+ "role": "topic",
+ "about": "The parity overview: docs/PARITY.md rendered from docs/parity.json (69 rows: same, must-match, micronuts-only, by design, open), docs/parity-behaviour.md, the nucula board's golden transcripts with their provenance, tools/parity_overview.py and its tests, and the Rust half in cashu-core-lite/tests/parity_golden.rs. The D-25 parity program (amperstrand-ops#291); its findings are micronuts#198."
+}

@@ -1,0 +1,13 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    Amperstrand/cashu-nfc-matrix evidence/2026-12-26-nightshift/hil-run1/t6-wallet-state.txt
+#   `wstat` then `balance` (`no proofs`), `mint list` (`no mints configured`) and `tasks` follow in this capture:
+#   no proofs
+#   no mints configured
+saves=0 fails=0 last=FAIL err=0x0 blob=0 proofs_loaded=0 load_fails=0
+nvs entries: used=<n> free=<n> total=<n>

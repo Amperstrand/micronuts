@@ -1,0 +1,19 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    session #309 note /tmp/opencode/nightshift-notes/nucula/console-main-mint2.log (uncommitted; /tmp is swept on this host)
+#   the typed verb is not in the capture (echo interleaving, nucula#57 item 4); `invoice 21 u=sat` per RESULTS.md;
+#   the micronuts demo mint's invoice is a demo string, not a bolt11
+invoice 21 u=sat
+requesting mint quote...
+I http: POST http://192.168.13.221:3338/v1/mint/quote/bolt11 -> 200 in <ms> ms (<n> B, heap <n>, largest <n>)
+I wallet: mint quote: id=01a2b484-b57e-7516-8a47-248c35d099a1 amount=21 unit=sat method=bolt11 state=UNPAID
+pay this invoice:
+lnbcdemo21sat1micronuts
+quote: <quote-id>
+amount: 21 sat
+then run: claim <quote_id>

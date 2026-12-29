@@ -1,0 +1,33 @@
+# PROVENANCE
+#   firmware:  Amperstrand/nucula main f6ebeabe (NUCULA_BOARD_NUCULAPCB, ESP32-C3, IDF v5.5.5)
+#   board:     nucula C3, zeugmaster production PCB rev-B (ESP32-C3 + PN7160)
+#   when:      2026-12-26 / 2026-12-27, ops session #309, ai-legion-small
+#   form:      ESP-IDF log timestamps stripped (`I (12345) tag:` -> `I tag:`);
+#              heap bytes, timings, quote ids and NVS counts are <n>/<ms>/<quote-id>;
+#              token strings are redacted. Console lines are verbatim.
+#   source:    Amperstrand/cashu-nfc-matrix evidence/2026-12-26-nightshift/nucula-boot-console-help.log
+nucula> help
+
+Available commands:
+  help          - show this help
+  status        - show system and wallet status
+  balance       - show wallet balance per unit
+  unit          - unit [<name>] — show/set default unit
+  receive       - receive a cashuA token
+  mint          - mint [list|add <url>|remove <idx>|info]
+  invoice       - invoice <amount> [u=|m=|w=]
+  claim         - claim <quote_id> [m=|w=]
+  melt          - melt <request> [u=|m=|a=|w=]
+  stickup       - drain wallet into v4 tokens
+  seed          - seed [show|generate|restore|wipe]
+  nfc           - nfc [request <amt>|url <https-url>|ndef <hex>|stop]
+  keypad        - keypad scan — probe PCF8574 wiring
+  i2cscan       - i2cscan [sda scl] — find I2C devices
+  i2crecover    - i2crecover <clocks> — clear stuck bus
+  wstat         - wstat — wallet persistence diagnostics
+  reboot        - restart the device
+  heap          - show heap usage
+  tasks         - show task stack high-water marks
+  log           - log <e|w|i|d> [tag] — set log level
+  bench         - benchmark crypto primitives
+  selftest      - run crypto/keyset self-tests
