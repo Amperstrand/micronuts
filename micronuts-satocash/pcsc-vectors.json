@@ -1,0 +1,477 @@
+{
+  "schema": "amperstrand.pcsc-vectors/1",
+  "version": 1,
+  "title": "PC/SC reader-transport vector corpus \u2014 synthetic protocol facts for the D-98 executing fence",
+  "provenance": {
+    "origin": "D-98 on Amperstrand/amperstrand-ops#291, option (b): keep ccid-pcsc-host (GPL-2.0-or-later) and micronuts-satocash's pcsc.rs (0BSD) apart and fence both with one corpus; owning issue ccid-firmware-rs#171 (refinement of 2026-12-30). DRY-PORTFOLIO-05 lane D, ops session #689.",
+    "twins": [
+      "Amperstrand/ccid-firmware-rs  crates/ccid-pcsc-host/tests/pcsc-vectors.json",
+      "Amperstrand/micronuts  micronuts-satocash/pcsc-vectors.json"
+    ],
+    "pin": "The two copies are byte-identical. Each side's fence test asserts this file's sha256 against a constant committed beside the file. A change here must be mirrored in the twin \u2014 same bytes, same digest \u2014 or one fence fails. Nothing else crosses: no source, no licence.",
+    "derived_from": "The documented rules in crates/ccid-pcsc-host/src/lib.rs and micronuts-satocash/src/{lib.rs,pcsc.rs} (case forms, the 6700 Le rule, SW split, reader matching, the per-step transport messages) and the bytes their existing in-file tests pin.",
+    "contains": "Synthetic values only: no ATR, key, card data, reader serial or secret. Reader names are the public model names the code's own documentation cites."
+  },
+  "conventions": {
+    "hex": "lower-case, no separators; the empty string is zero bytes",
+    "sw": "the two status bytes, big-endian, as hex (9000 = OK)",
+    "errors": {
+      "data_too_long": "the builder refuses more than 255 data bytes (a short APDU's Lc is one byte); each side raises its own typed error",
+      "no_matching_reader": "no listed reader name contains the substring",
+      "transport": "a PC/SC failure or a malformed R-APDU, surfaced as the side's typed transport error carrying `message`",
+      "sw": "a status word other than 9000, surfaced as the side's typed status error carrying `sw`"
+    }
+  },
+  "reader_selection": {
+    "rule": "pcscd lists readers in order. The first name that CONTAINS the substring (case-sensitive, anywhere in the name) is chosen; if none does, the result is the error no_matching_reader.",
+    "cases": [
+      {
+        "id": "single_match",
+        "readers": [
+          "Nucula VPCD 00 00"
+        ],
+        "substring": "Nucula",
+        "expect_reader": "Nucula VPCD 00 00"
+      },
+      {
+        "id": "first_match_wins_over_later_match",
+        "readers": [
+          "Cherry USB CCID",
+          "Nucula VPCD 00 00",
+          "Nucula VPCD 01 00"
+        ],
+        "substring": "Nucula",
+        "expect_reader": "Nucula VPCD 00 00"
+      },
+      {
+        "id": "competing_name_earlier_in_list_loses",
+        "readers": [
+          "Nucula VPCD 00 00",
+          "Cherry USB CCID 01 00",
+          "ACR1252U"
+        ],
+        "substring": "Cherry",
+        "expect_reader": "Cherry USB CCID 01 00"
+      },
+      {
+        "id": "substring_not_prefix",
+        "readers": [
+          "GemPC Twin 00 00",
+          "Cherry USB CCID"
+        ],
+        "substring": "USB",
+        "expect_reader": "Cherry USB CCID"
+      },
+      {
+        "id": "match_is_case_sensitive",
+        "readers": [
+          "Nucula VPCD 00 00",
+          "Cherry USB CCID"
+        ],
+        "substring": "nucula",
+        "expect_error": "no_matching_reader"
+      },
+      {
+        "id": "none_matches",
+        "readers": [
+          "Cherry USB CCID",
+          "ACR1252U"
+        ],
+        "substring": "Nucula",
+        "expect_error": "no_matching_reader"
+      },
+      {
+        "id": "empty_list",
+        "readers": [],
+        "substring": "Nucula",
+        "expect_error": "no_matching_reader"
+      }
+    ]
+  },
+  "apdu_build": {
+    "rule": "A short APDU, never an extended one. Empty data -> case-2 [CLA INS P1 P2 Le=00] (Le 0 means 256). Data of 1..=255 bytes -> case-3 [CLA INS P1 P2 Lc data] with NO trailing Le. More than 255 bytes -> data_too_long. Case-1 (no Le), case-2e/3e (extended) and case-4 (trailing Le) are never built.",
+    "invariants": [
+      "case2_is_5_bytes_with_le_00",
+      "case3_is_5_plus_lc_with_lc_equal_to_data_len",
+      "never_case1",
+      "never_six_byte_zero_data_form",
+      "never_trailing_le",
+      "never_extended"
+    ],
+    "cases": [
+      {
+        "id": "case2_satocash_get_status",
+        "cla": "b0",
+        "ins": "b0",
+        "p1": "00",
+        "p2": "00",
+        "data_hex": "",
+        "expect_hex": "b0b0000000",
+        "case": "2",
+        "origin": "ccid-pcsc-host lib.rs empty_data_is_case2_header_plus_le; satocash lib.rs status_commands_use_case2_apdu_forms"
+      },
+      {
+        "id": "case2_select_header_only",
+        "cla": "00",
+        "ins": "a4",
+        "p1": "04",
+        "p2": "00",
+        "data_hex": "",
+        "expect_hex": "00a4040000",
+        "case": "2",
+        "origin": "ccid-pcsc-host lib.rs empty_data_is_case2_header_plus_le"
+      },
+      {
+        "id": "case2_get_status_cla_b0",
+        "cla": "b0",
+        "ins": "3c",
+        "p1": "00",
+        "p2": "00",
+        "data_hex": "",
+        "expect_hex": "b03c000000",
+        "case": "2",
+        "origin": "satocash lib.rs status_commands_use_case2_apdu_forms"
+      },
+      {
+        "id": "case2_get_status_cla_00",
+        "cla": "00",
+        "ins": "3c",
+        "p1": "00",
+        "p2": "00",
+        "data_hex": "",
+        "expect_hex": "003c000000",
+        "case": "2",
+        "origin": "ccid-pcsc-host lib.rs builder_never_emits_the_wedging_six_byte_form (len 5 for CLA 00)"
+      },
+      {
+        "id": "case2_get_status_cla_80",
+        "cla": "80",
+        "ins": "3c",
+        "p1": "00",
+        "p2": "00",
+        "data_hex": "",
+        "expect_hex": "803c000000",
+        "case": "2",
+        "origin": "ccid-pcsc-host lib.rs builder_never_emits_the_wedging_six_byte_form (len 5 for CLA 80)"
+      },
+      {
+        "id": "case3_import_mint_payload",
+        "cla": "b0",
+        "ins": "b1",
+        "p1": "00",
+        "p2": "00",
+        "data_hex": "146874",
+        "expect_hex": "b0b1000003146874",
+        "case": "3",
+        "origin": "ccid-pcsc-host lib.rs data_is_case3_lc_without_trailing_le"
+      },
+      {
+        "id": "case3_select_aid",
+        "cla": "00",
+        "ins": "a4",
+        "p1": "04",
+        "p2": "00",
+        "data_hex": "5361746f63617368",
+        "expect_hex": "00a40400085361746f63617368",
+        "case": "3",
+        "origin": "satocash lib.rs select_encodes_documented_aid_and_parses_status (the SELECT command bytes)"
+      },
+      {
+        "id": "case3_lc_255_ab",
+        "cla": "00",
+        "ins": "a4",
+        "p1": "00",
+        "p2": "00",
+        "data_repeat": {
+          "byte": "ab",
+          "count": 255
+        },
+        "expect_hex": "00a40000ffababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+        "case": "3",
+        "origin": "ccid-pcsc-host lib.rs oversize_data_is_rejected_not_wrapped (len 260, Lc 255)"
+      },
+      {
+        "id": "case3_lc_255_zero",
+        "cla": "b0",
+        "ins": "3c",
+        "p1": "00",
+        "p2": "00",
+        "data_repeat": {
+          "byte": "00",
+          "count": 255
+        },
+        "expect_hex": "b03c0000ff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "case": "3",
+        "origin": "satocash lib.rs parse_hardening_tests encode_apdu_rejects_oversized_payloads (255 stays encodable)"
+      },
+      {
+        "id": "refuse_lc_256_ab",
+        "cla": "b0",
+        "ins": "3c",
+        "p1": "00",
+        "p2": "00",
+        "data_repeat": {
+          "byte": "ab",
+          "count": 256
+        },
+        "expect_error": "data_too_long",
+        "refused_len": 256,
+        "origin": "satocash lib.rs parse_hardening_tests encode_apdu_rejects_oversized_payloads"
+      },
+      {
+        "id": "refuse_lc_256_zero",
+        "cla": "00",
+        "ins": "a4",
+        "p1": "00",
+        "p2": "00",
+        "data_repeat": {
+          "byte": "00",
+          "count": 256
+        },
+        "expect_error": "data_too_long",
+        "refused_len": 256,
+        "origin": "ccid-pcsc-host lib.rs oversize_data_is_rejected_not_wrapped"
+      },
+      {
+        "id": "refuse_lc_300_zero",
+        "cla": "00",
+        "ins": "a4",
+        "p1": "00",
+        "p2": "00",
+        "data_repeat": {
+          "byte": "00",
+          "count": 300
+        },
+        "expect_error": "data_too_long",
+        "refused_len": 300,
+        "origin": "ccid-pcsc-host lib.rs oversize_data_is_rejected_not_wrapped"
+      },
+      {
+        "id": "refuse_lc_4096_zero",
+        "cla": "00",
+        "ins": "a4",
+        "p1": "00",
+        "p2": "00",
+        "data_repeat": {
+          "byte": "00",
+          "count": 4096
+        },
+        "expect_error": "data_too_long",
+        "refused_len": 4096,
+        "origin": "ccid-pcsc-host lib.rs oversize_data_is_rejected_not_wrapped"
+      }
+    ]
+  },
+  "response_split": {
+    "rule": "An R-APDU is data followed by the two status bytes. The last two bytes are the SW, whatever came before; fewer than two bytes is the error short_response. The split is mechanical \u2014 it does not judge the SW.",
+    "cases": [
+      {
+        "id": "sw_only_ok",
+        "raw_hex": "9000",
+        "expect_data_hex": "",
+        "expect_sw": "9000"
+      },
+      {
+        "id": "sw_only_6700",
+        "raw_hex": "6700",
+        "expect_data_hex": "",
+        "expect_sw": "6700"
+      },
+      {
+        "id": "sw_only_61xx",
+        "raw_hex": "6102",
+        "expect_data_hex": "",
+        "expect_sw": "6102"
+      },
+      {
+        "id": "one_data_byte",
+        "raw_hex": "aa9000",
+        "expect_data_hex": "aa",
+        "expect_sw": "9000"
+      },
+      {
+        "id": "short_data",
+        "raw_hex": "a1b2c3d4e5f69000",
+        "expect_data_hex": "a1b2c3d4e5f6",
+        "expect_sw": "9000"
+      },
+      {
+        "id": "odd_total_length",
+        "raw_hex": "a1b2c99000",
+        "expect_data_hex": "a1b2c9",
+        "expect_sw": "9000",
+        "note": "five bytes: an odd-length R-APDU splits from the end, not by parity"
+      },
+      {
+        "id": "data_ends_in_sw_lookalike",
+        "raw_hex": "90909000",
+        "expect_data_hex": "9090",
+        "expect_sw": "9000"
+      },
+      {
+        "id": "data_is_zeros",
+        "raw_hex": "00009000",
+        "expect_data_hex": "0000",
+        "expect_sw": "9000"
+      },
+      {
+        "id": "sw_0000_is_split_not_judged",
+        "raw_hex": "0000",
+        "expect_data_hex": "",
+        "expect_sw": "0000"
+      },
+      {
+        "id": "full_buffer",
+        "raw_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfd9000",
+        "expect_data_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfd",
+        "expect_sw": "9000",
+        "note": "510 data bytes + SW = 512: the largest response that fits both receive buffers (1024 on ccid-pcsc-host, MAX_RESP 512 on satocash)"
+      },
+      {
+        "id": "short_response_empty",
+        "raw_hex": "",
+        "expect_error": "short_response"
+      },
+      {
+        "id": "short_response_one_byte",
+        "raw_hex": "90",
+        "expect_error": "short_response"
+      },
+      {
+        "id": "short_response_one_zero_byte",
+        "raw_hex": "00",
+        "expect_error": "short_response"
+      }
+    ]
+  },
+  "status_map": {
+    "rule": "9000 is OK. Any other SW is not OK and is surfaced as the side's typed status error carrying the SW \u2014 never swallowed, never re-interpreted. At the transport level both sides return (data, sw) verbatim; the mapping to the typed error is the caller's.",
+    "command": {
+      "cla": "b0",
+      "ins": "b0",
+      "p1": "00",
+      "p2": "00",
+      "data_hex": "",
+      "wire_hex": "b0b0000000"
+    },
+    "cases": [
+      {
+        "id": "ok_9000",
+        "data_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c",
+        "sw": "9000",
+        "ok": true,
+        "note": "28 synthetic bytes so each side's caller-level success path completes (the satocash client parses a status payload of at least 25 bytes; the bytes are not interpreted here)"
+      },
+      {
+        "id": "not_ok_6700",
+        "data_hex": "",
+        "sw": "6700",
+        "ok": false,
+        "note": "the Le rule's answer (see card_rules)"
+      },
+      {
+        "id": "not_ok_6a82",
+        "data_hex": "",
+        "sw": "6a82",
+        "ok": false,
+        "note": "file or application not found \u2014 a wrong SELECT"
+      },
+      {
+        "id": "not_ok_6d00",
+        "data_hex": "",
+        "sw": "6d00",
+        "ok": false,
+        "note": "instruction not supported"
+      },
+      {
+        "id": "not_ok_6f00_with_data",
+        "data_hex": "deadbeef",
+        "sw": "6f00",
+        "ok": false,
+        "note": "a non-OK SW may still carry data; the SW alone decides"
+      }
+    ]
+  },
+  "transport_errors": {
+    "rule": "A PC/SC failure or a malformed R-APDU becomes the side's typed transport error carrying the step's message \u2014 never a panic, never a stringly result. The message set is identical on both sides; the Display prefix is each side's own.",
+    "steps": [
+      {
+        "id": "context",
+        "message": "pcsc context",
+        "where": "Context::establish",
+        "host_only": false
+      },
+      {
+        "id": "list_readers",
+        "message": "list readers",
+        "where": "Context::list_readers",
+        "host_only": false
+      },
+      {
+        "id": "no_matching_reader",
+        "message": "no matching reader",
+        "where": "reader selection",
+        "host_only": true
+      },
+      {
+        "id": "reader_name",
+        "message": "reader name",
+        "where": "CString::new(reader)",
+        "host_only": false
+      },
+      {
+        "id": "connect_card",
+        "message": "connect card",
+        "where": "Context::connect",
+        "host_only": false
+      },
+      {
+        "id": "card_status",
+        "message": "card status",
+        "where": "Card::status2_owned (atr)",
+        "host_only": true,
+        "pcsc_error": "CommError"
+      },
+      {
+        "id": "transmit_comm_error",
+        "message": "transmit",
+        "where": "Card::transmit",
+        "host_only": true,
+        "pcsc_error": "CommError"
+      },
+      {
+        "id": "transmit_timeout",
+        "message": "transmit",
+        "where": "Card::transmit",
+        "host_only": true,
+        "pcsc_error": "Timeout"
+      },
+      {
+        "id": "transmit_reader_unavailable",
+        "message": "transmit",
+        "where": "Card::transmit",
+        "host_only": true,
+        "pcsc_error": "ReaderUnavailable"
+      },
+      {
+        "id": "short_response_empty",
+        "message": "short response",
+        "where": "after Card::transmit",
+        "host_only": true,
+        "raw_hex": ""
+      },
+      {
+        "id": "short_response_one_byte",
+        "message": "short response",
+        "where": "after Card::transmit",
+        "host_only": true,
+        "raw_hex": "90"
+      }
+    ]
+  },
+  "card_rules": {
+    "trailing_le_6700": "This applet family counts Le as incoming data. A short case-4 (data followed by a trailing Le) and the six-byte zero-data form [CLA INS P1 P2 00 Le] both answer 6700; on the nucula board the six-byte form wedges the card-session until reboot. The fence executes the consequence: apdu_build.invariants \u2014 neither form is ever built.",
+    "case1_2e_3e": "Built by neither side. Empty data goes out as case-2 with Le=00 (never case-1), and more than 255 data bytes are refused (never 2e/3e). The fence asserts the five-byte empty form and the refusals.",
+    "not_in_the_corpus": "The receive buffers differ by design (ccid-pcsc-host 1024; satocash MAX_RESP 512, the applet's cap) \u2014 response_split.full_buffer is the largest case that fits both. The error types and their Display prefixes differ by design; the corpus names errors by kind, not by enum variant."
+  }
+}
