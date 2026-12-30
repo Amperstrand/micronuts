@@ -45,7 +45,9 @@ is the contract this work answers to.
 
 ## Milestone 1 — domain state and UX contract — PASS (2026-09-12)
 
-- New `micronuts-wallet/src/flow.rs`: the UX contract as code —
+- New `micronuts-wallet/src/flow.rs` (since the M2 extraction:
+  `micronuts-wallet-core/src/flow.rs`, re-exported by the demo crate —
+  see the 2026-12-30 note at the end): the UX contract as code —
   `ReceiveEcashPhase`, `ReceiveLightningPhase` (incl. `PaidNotIssued`),
   `PayLightningPhase`, `SendEcashPhase` (incl. `AwaitingClaim`, M4
   target), `FlowFailure` taxonomy (Offline / InvalidToken / AlreadySpent
@@ -318,3 +320,22 @@ is the contract this work answers to.
 - `tollgate-lab/tollgate_lab/bench_health.py`: shared check-in/check-out
   probe (CYD ID + GM65 status + disk headroom), importable by every
   Amperstrand project — no more per-repo copies.
+
+### M2 extraction leftovers removed (2026-12-30)
+
+The M2 extraction (`777a6b6`) moved `engine`, `flow`, `payload` and
+`state` into `micronuts-wallet-core` and switched the demo crate to
+`pub use micronuts_wallet_core::{engine, flow, payload, state};` — but
+left the pre-extraction files in `micronuts-wallet/src/`. No `mod` line
+declared them, so no compiler read them (proof: absent from every
+dep-info file, and a planted type error in each leaves
+`cargo check -p micronuts-wallet --all-targets` green while the same
+line in a live file fails E0308). Superseded code is removed, not
+fenced (AGENTS.md, modularity rule): the four files —
+`micronuts-wallet/src/{engine,flow,payload,state}.rs`, 1,530 lines —
+are gone. Wherever this ledger names a module under
+`micronuts-wallet/src/`, it lives in `micronuts-wallet-core/src/` now,
+re-exported by the demo crate. The `mint_wire` twin of the same
+extraction is #166 / #200; the orphan-module fence introduced there is
+the guard against this class of leftover, and its allowlist of these
+four files goes once both changes are on `main`.
