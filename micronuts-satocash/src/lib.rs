@@ -439,3 +439,10 @@ mod parse_hardening_tests {
         );
     }
 }
+
+/// The D-98 executing fence: the shared synthetic PC/SC vector corpus
+/// (`pcsc-vectors.json`) driven through this crate's real bodies. The
+/// half that needs no PC/SC runs on every build; the transport half needs
+/// `--features pcsc`. Test-only; see the module's docs.
+#[cfg(test)]
+mod pcsc_fence;

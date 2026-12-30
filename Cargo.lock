@@ -4592,6 +4592,7 @@ version = "0.1.0"
 dependencies = [
  "pcsc",
  "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]

@@ -1,0 +1,4 @@
+{
+ "about": "The D-98 executing fence (ccid-firmware-rs#171; Amperstrand/amperstrand-ops#291): one synthetic PC/SC vector corpus committed byte-identical with ccid-firmware-rs, pinned by its sha256, and the host-only tests in micronuts-satocash that drive this crate's own reader selection, APDU builder, R-APDU split, status mapping and transport-error map through it. Tests and fixtures only; no source crosses between the repositories.",
+ "role": "topic"
+}
